@@ -1,0 +1,898 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101010">
+
+    <title>Administración · CineLibre</title>
+
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+
+<body class="admin-body">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="topbar admin-topbar">
+
+        <a class="brand" href="/">
+            <span class="brand-mark">C</span>
+            <span>
+                CINE<span class="brand-light">LIBRE</span>
+            </span>
+        </a>
+
+        <span class="admin-label">
+            PANEL DE ADMINISTRACIÓN
+        </span>
+
+        <a class="text-link" href="/">
+            Volver al catálogo ↗
+        </a>
+
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="admin-main">
+
+        <!-- LOGIN -->
+        <section
+            id="loginPanel"
+            class="admin-panel login-panel"
+        >
+
+            <p class="eyebrow">
+                ACCESO RESTRINGIDO
+            </p>
+
+            <h1 class="admin-title">
+                Bienvenido,<br>
+                <em>administrador.</em>
+            </h1>
+
+            <p class="admin-muted">
+                Este acceso está reservado para la única cuenta
+                administradora de CineLibre.
+            </p>
+
+            <form id="loginForm" class="admin-form">
+
+                <label>
+                    Usuario
+                    <input
+                        name="username"
+                        autocomplete="username"
+                        required
+                    >
+                </label>
+
+                <label>
+                    Contraseña
+                    <input
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </label>
+
+                <button
+                    class="button button-primary"
+                    type="submit"
+                >
+                    Iniciar sesión <span>↗</span>
+                </button>
+
+                <p
+                    id="loginError"
+                    class="form-message"
+                    role="alert"
+                ></p>
+
+            </form>
+
+        </section>
+
+
+        <!-- PANEL ADMINISTRADOR -->
+        <section id="dashboard" hidden>
+
+            <!-- ENCABEZADO -->
+            <div class="admin-heading">
+
+                <div>
+                    <p class="eyebrow">
+                        GESTIÓN DEL CATÁLOGO
+                    </p>
+
+                    <h1 class="admin-title">
+                        Tu biblioteca.
+                    </h1>
+
+                    <p class="admin-muted">
+                        Añade, edita y administra películas y series.
+                        Los vídeos no se almacenan en CineLibre.
+                    </p>
+                </div>
+
+                <button
+                    id="logoutButton"
+                    class="button button-secondary"
+                    type="button"
+                >
+                    Cerrar sesión
+                </button>
+            </div><!-- /admin-heading -->
+
+            <!-- NAVEGACIÓN DEL PANEL -->
+            <div class="form-actions admin-view-nav">
+                <button
+                    class="button button-primary"
+                    type="button"
+                    data-admin-view="catalog"
+                >
+                    Catálogo
+                </button>
+
+                <button
+                    class="button button-secondary"
+                    type="button"
+                    data-admin-view="reports"
+                >
+                    Reportes <span id="reportsPendingBadge"></span>
+                </button>
+            </div>
+
+            <!-- VISTA DEL CATÁLOGO -->
+            <div id="adminCatalogView">
+
+            <!-- =====================================
+                 ADMINISTRAR PELÍCULAS
+            ====================================== -->
+
+            <div class="admin-layout">
+
+                <!-- FORMULARIO DE PELÍCULAS -->
+                <form
+                    id="movieForm"
+                    class="admin-panel admin-form"
+                >
+
+                    <h2 id="formTitle">
+                        Nueva película
+                    </h2>
+
+                    <div class="form-grid">
+
+                        <!-- TÍTULO -->
+                        <label class="wide">
+                            Título *
+                            <input
+                                name="title"
+                                required
+                                maxlength="180"
+                            >
+                        </label>
+
+                        <!-- AÑO -->
+                        <label>
+                            Año
+                            <input
+                                name="year"
+                                type="number"
+                                min="1888"
+                                max="2100"
+                            >
+                        </label>
+
+                        <!-- DIRECTOR -->
+                        <label>
+                            Director
+                            <input
+                                name="director"
+                                maxlength="160"
+                            >
+                        </label>
+
+                        <!-- GÉNERO -->
+                        <label>
+                            Género *
+                            <select name="genre" required>
+
+                                <option value="">
+                                    Seleccionar
+                                </option>
+
+                                <option value="accion">Acción</option>
+                                <option value="animacion">Animación</option>
+                                <option value="aventura">Aventura</option>
+                                <option value="biografico">Biográfico</option>
+                                <option value="ciencia-ficcion">Ciencia ficción</option>
+                                <option value="comedia">Comedia</option>
+                                <option value="crimen">Crimen / Policial</option>
+                                <option value="deportes">Deportes</option>
+                                <option value="documental">Documental</option>
+                                <option value="drama">Drama</option>
+                                <option value="familiar">Familiar / Infantil</option>
+                                <option value="fantasia">Fantasía</option>
+                                <option value="guerra">Guerra / Bélico</option>
+                                <option value="historico">Histórico</option>
+                                <option value="misterio">Misterio</option>
+                                <option value="musical">Musical</option>
+                                <option value="romance">Romance</option>
+                                <option value="suspenso">Suspenso / Thriller</option>
+                                <option value="terror">Terror</option>
+                                <option value="western">Western</option>
+                                <option value="otro">Otro</option>
+
+                            </select>
+                        </label>
+
+                        <!-- SINOPSIS -->
+                        <label class="wide">
+                            Sinopsis
+                            <textarea
+                                name="description"
+                                rows="3"
+                                maxlength="1500"
+                            ></textarea>
+                        </label>
+
+                        <!-- PÓSTER -->
+                        <label>
+                            Póster (JPG, PNG, WEBP)
+
+                            <input
+                                name="poster"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                            >
+
+                            <small>
+                                Al editar, puedes dejarlo vacío para
+                                conservar el póster actual.
+                            </small>
+                        </label>
+
+                        <!-- TIPO DE REPRODUCCIÓN -->
+                        <label>
+                            Tipo de reproducción
+                            <select name="playbackType">
+
+                                <option value="external">
+                                    Reproductor externo (iframe)
+                                </option>
+
+                                <option value="direct">
+                                    Enlace directo MP4 / WEBM
+                                </option>
+
+                            </select>
+                        </label>
+
+                        <!-- URL REPRODUCTOR -->
+                        <label class="wide">
+                            URL de reproducción *
+                            <input
+                                name="playbackUrl"
+                                type="url"
+                                required
+                                placeholder="https://.../embed/ID"
+                            >
+
+                            <small>
+                                Utiliza enlaces de inserción autorizados.
+                            </small>
+                        </label>
+
+                        <!-- FUENTE -->
+                        <label>
+                            Nombre de la fuente
+                            <input
+                                name="sourceName"
+                                placeholder="Ej. Internet Archive"
+                            >
+                        </label>
+
+                        <!-- ENLACE FUENTE -->
+                        <label>
+                            Enlace a la fuente
+                            <input
+                                name="sourceUrl"
+                                type="url"
+                                placeholder="https://..."
+                            >
+                        </label>
+
+                    </div>
+
+                    <!-- BOTONES -->
+                    <div class="form-actions">
+
+                        <button
+                            id="saveMovieButton"
+                            class="button button-primary"
+                            type="submit"
+                        >
+                            Guardar película <span>＋</span>
+                        </button>
+
+                        <button
+                            id="cancelEditButton"
+                            class="button button-secondary"
+                            type="button"
+                            hidden
+                        >
+                            Cancelar edición
+                        </button>
+
+                    </div>
+
+                    <!-- MENSAJE -->
+                    <p
+                        id="saveMessage"
+                        class="form-message"
+                        role="status"
+                    ></p>
+
+                </form>
+
+
+                <!-- LISTA DE PELÍCULAS -->
+                <aside class="admin-panel library-panel">
+
+                    <div class="library-title">
+
+                        <div>
+                            <h2>Películas registradas</h2>
+
+                            <p class="admin-muted">
+                                Todas las películas registradas
+                            </p>
+                        </div>
+
+                        <button
+                            id="refreshButton"
+                            class="button button-secondary"
+                            type="button"
+                        >
+                            Actualizar
+                        </button>
+
+                    </div>
+
+                    <!-- BUSCADOR -->
+                    <div class="library-search">
+
+                        <input
+                            type="search"
+                            id="movieSearch"
+                            placeholder="Buscar película por título..."
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                    <!-- LISTA DINÁMICA -->
+                    <div
+                        id="adminMovies"
+                        class="admin-movies"
+                    ></div>
+
+                </aside>
+
+            </div>
+
+
+            <!-- =====================================
+                 ADMINISTRAR SERIES
+            ====================================== -->
+
+            <section
+                id="seriesAdmin"
+                class="series-admin"
+            >
+
+                <!-- ENCABEZADO DE SERIES -->
+                <div class="admin-heading">
+
+                    <div>
+                        <p class="eyebrow">
+                            CONTENIDO EPISÓDICO
+                        </p>
+
+                        <h2 class="admin-title">
+                            Administrar series
+                        </h2>
+
+                        <p class="admin-muted">
+                            Registra, edita y administra series,
+                            temporadas y episodios.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- FORMULARIO + LISTA DE SERIES -->
+                <div class="admin-layout series-layout">
+
+
+                    <!-- FORMULARIO PARA CREAR SERIE -->
+                    <div class="admin-panel series-create-panel">
+
+                        <form
+                            id="seriesForm"
+                            class="admin-form"
+                        >
+
+                            <h2>Nueva serie</h2>
+
+                            <div class="form-grid">
+
+                                <!-- TÍTULO -->
+                                <label class="wide">
+                                    Título *
+                                    <input
+                                        name="title"
+                                        required
+                                        maxlength="180"
+                                    >
+                                </label>
+
+                                <!-- AÑO -->
+                                <label>
+                                    Año
+                                    <input
+                                        name="year"
+                                        type="number"
+                                        min="1888"
+                                        max="2100"
+                                    >
+                                </label>
+
+                                <!-- DIRECTOR -->
+                                <label>
+                                    Director
+                                    <input
+                                        name="director"
+                                        maxlength="160"
+                                    >
+                                </label>
+
+                                <!-- GÉNERO -->
+                                <label>
+                                    Género *
+                                    <select name="genre" required>
+
+                                        <option value="">
+                                            Seleccionar
+                                        </option>
+
+                                        <option value="accion">Acción</option>
+                                        <option value="animacion">Animación</option>
+                                        <option value="aventura">Aventura</option>
+                                        <option value="ciencia-ficcion">Ciencia ficción</option>
+                                        <option value="comedia">Comedia</option>
+                                        <option value="crimen">Crimen</option>
+                                        <option value="documental">Documental</option>
+                                        <option value="drama">Drama</option>
+                                        <option value="fantasia">Fantasía</option>
+                                        <option value="misterio">Misterio</option>
+                                        <option value="romance">Romance</option>
+                                        <option value="suspenso">Suspenso</option>
+                                        <option value="terror">Terror</option>
+                                        <option value="otro">Otro</option>
+
+                                    </select>
+                                </label>
+
+                                <!-- SINOPSIS -->
+                                <label class="wide">
+                                    Sinopsis
+                                    <textarea
+                                        name="description"
+                                        rows="3"
+                                        maxlength="1500"
+                                    ></textarea>
+                                </label>
+
+                                <!-- PÓSTER -->
+                                <label class="wide">
+                                    Póster (JPG, PNG, WEBP)
+                                    <input
+                                        name="poster"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                    >
+                                </label>
+
+                                <!-- FUENTE -->
+                                <label>
+                                    Nombre de la fuente
+                                    <input
+                                        name="sourceName"
+                                        placeholder="Ej. Internet Archive"
+                                    >
+                                </label>
+
+                                <!-- ENLACE FUENTE -->
+                                <label>
+                                    Enlace a la fuente
+                                    <input
+                                        name="sourceUrl"
+                                        type="url"
+                                        placeholder="https://..."
+                                    >
+                                </label>
+
+                            </div>
+
+                            <button
+                                class="button button-primary"
+                                type="submit"
+                            >
+                                Crear serie <span>＋</span>
+                            </button>
+
+                            <p
+                                id="seriesMessage"
+                                class="form-message"
+                                role="status"
+                            ></p>
+
+                        </form>
+
+                    </div>
+
+
+                    <!-- LISTA DE SERIES REGISTRADAS -->
+                    <aside class="admin-panel series-library-panel">
+
+                        <div class="library-title">
+
+                            <div>
+                                <h2>Series registradas</h2>
+
+                                <p class="admin-muted">
+                                    Todas las series registradas
+                                </p>
+                            </div>
+
+                            <button
+                                id="refreshSeriesButton"
+                                class="button button-secondary"
+                                type="button"
+                            >
+                                Actualizar
+                            </button>
+
+                        </div>
+
+                        <!-- BUSCADOR DE SERIES -->
+                        <div class="library-search">
+
+                            <input
+                                type="search"
+                                id="seriesSearch"
+                                placeholder="Buscar serie por título..."
+                                autocomplete="off"
+                            >
+
+                        </div>
+
+                        <!-- LISTA DINÁMICA DE SERIES -->
+                        <div
+                            id="adminSeriesList"
+                            class="admin-movies"
+                        ></div>
+
+                    </aside>
+
+                </div>
+
+
+                <!-- =================================
+                     CONTENIDO DE LA SERIE
+                ================================== -->
+
+                <section
+                    class="admin-panel series-content-panel"
+                >
+
+                    <h2>Contenido de la serie</h2>
+
+                    <p class="admin-muted">
+                        Selecciona una serie para administrar
+                        sus temporadas y episodios.
+                    </p>
+
+
+                    <!-- SELECCIONAR SERIE -->
+                    <div class="admin-form">
+
+                        <label>
+                            Seleccionar serie
+
+                            <select id="seriesSelect">
+                                <option value="">
+                                    Cargando series...
+                                </option>
+                            </select>
+                        </label>
+
+                        <p
+                            id="seriesManageMessage"
+                            class="form-message"
+                            role="status"
+                        ></p>
+
+                    </div>
+
+
+                    <!-- CREAR TEMPORADA -->
+                    <form
+                        id="seasonForm"
+                        class="admin-form"
+                        hidden
+                    >
+
+                        <h3>Nueva temporada</h3>
+
+                        <div class="form-grid">
+
+                            <label>
+                                Número de temporada *
+                                <input
+                                    name="seasonNumber"
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    required
+                                >
+                            </label>
+
+                            <label>
+                                Nombre de temporada
+                                <input
+                                    name="title"
+                                    placeholder="Ej. El comienzo"
+                                >
+                            </label>
+
+                        </div>
+
+                        <button
+                            class="button button-primary"
+                            type="submit"
+                        >
+                            Crear temporada
+                        </button>
+
+                    </form>
+
+
+                    <!-- SELECCIONAR TEMPORADA -->
+                    <div
+                        class="admin-form"
+                        id="seasonSelectorArea"
+                        hidden
+                    >
+
+                        <label>
+                            Seleccionar temporada
+
+                            <select id="seasonSelect"></select>
+                        </label>
+
+                    </div>
+
+
+                    <!-- CREAR EPISODIO -->
+                    <form
+                        id="episodeForm"
+                        class="admin-form"
+                        hidden
+                    >
+
+                        <h3>Nuevo episodio</h3>
+
+                        <div class="form-grid">
+
+                            <!-- NÚMERO -->
+                            <label>
+                                Número de episodio *
+                                <input
+                                    name="episodeNumber"
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    required
+                                >
+                            </label>
+
+                            <!-- TÍTULO -->
+                            <label>
+                                Título del episodio *
+                                <input
+                                    name="title"
+                                    required
+                                    maxlength="180"
+                                >
+                            </label>
+
+                            <!-- DESCRIPCIÓN -->
+                            <label class="wide">
+                                Descripción
+                                <textarea
+                                    name="description"
+                                    rows="3"
+                                ></textarea>
+                            </label>
+
+                            <!-- TIPO DE REPRODUCCIÓN -->
+                            <label>
+                                Tipo de reproducción
+
+                                <select name="playbackType">
+                                    <option value="external">
+                                        Reproductor externo
+                                    </option>
+
+                                    <option value="direct">
+                                        Video directo
+                                    </option>
+                                </select>
+                            </label>
+
+                            <!-- URL -->
+                            <label class="wide">
+                                URL de reproducción *
+
+                                <input
+                                    name="playbackUrl"
+                                    type="url"
+                                    required
+                                    placeholder="https://..."
+                                >
+                            </label>
+
+                            <!-- FUENTE -->
+                            <label>
+                                Nombre de la fuente
+                                <input name="sourceName">
+                            </label>
+
+                            <!-- ENLACE FUENTE -->
+                            <label>
+                                Enlace a la fuente
+                                <input
+                                    name="sourceUrl"
+                                    type="url"
+                                >
+                            </label>
+
+                        </div>
+
+                        <button
+                            class="button button-primary"
+                            type="submit"
+                        >
+                            Guardar episodio
+                        </button>
+
+                        <p
+                            id="episodeMessage"
+                            class="form-message"
+                            role="status"
+                        ></p>
+
+                    </form>
+
+
+                    <!-- LISTA DE EPISODIOS -->
+                    <div
+                        id="adminEpisodes"
+                        class="admin-movies"
+                    ></div>
+
+                </section>
+
+            </section><!-- /seriesAdmin -->
+
+            </div><!-- /adminCatalogView -->
+
+                <!-- =====================================
+                    REPORTES DE USUARIOS
+                ====================================== -->
+
+                <section
+                    id="adminReportsView"
+                    class="admin-panel"
+                    hidden
+                >
+
+                    <div class="library-title">
+
+                        <div>
+                            <p class="eyebrow">
+                                ATENCIÓN AL CATÁLOGO
+                            </p>
+
+                            <h2>
+                                Reportes de usuarios
+                            </h2>
+
+                            <p class="admin-muted">
+                                Problemas reportados en películas y episodios.
+                            </p>
+                        </div>
+
+                        <button
+                            id="refreshReportsButton"
+                            class="button button-secondary"
+                            type="button"
+                        >
+                            Actualizar
+                        </button>
+
+                    </div>
+
+                    <!-- FILTRO POR ESTADO -->
+                    <div class="library-search reports-toolbar">
+
+                        <label for="reportStatusFilter">
+                            Filtrar por estado
+                        </label>
+
+                        <select id="reportStatusFilter">
+
+                            <option value="all">
+                                Todos
+                            </option>
+
+                            <option value="pending">
+                                Pendientes
+                            </option>
+
+                            <option value="reviewing">
+                                En revisión
+                            </option>
+
+                            <option value="resolved">
+                                Resueltos
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- LISTA DE REPORTES -->
+                    <div
+                        id="adminReports"
+                        class="admin-movies"
+                    >
+
+                        <p class="empty-admin">
+                            Inicia sesión para cargar los reportes.
+                        </p>
+
+                    </div>
+
+                </section>
+
+        </section><!-- /dashboard -->
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="assets/js/admin.js"></script>
+    <script src="assets/js/admin-series.js"></script>
+
+</body>
+</html>

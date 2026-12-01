@@ -1,0 +1,1357 @@
+
+:root {
+    --bg: #000000;
+    --panel: #181818;
+    --panel2: #202020;
+    --text: #ffffff;
+    --muted: #9a9690;
+    --line: #30302e;
+    --accent: #d8b77a;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'DM Sans', Arial, sans-serif;
+}
+
+/* ========================================
+   CONFIGURACIÓN GENERAL
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+h1, h2, h3, p {
+    margin-top: 0;
+}
+
+/* ========================================
+   BARRA DE NAVEGACIÓN
+======================================== */
+
+.topbar {
+    height: 76px;
+    padding: 0 7.2%;
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid #97212112;
+    position: relative;
+    z-index: 5;
+    background: #272725;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.brand-mark {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-size: 20px;
+}
+
+.brand-light {
+    font-weight: 400;
+    color: #bdb8af;
+}
+
+.main-nav {
+    display: flex;
+    gap: 38px;
+    margin: auto;
+    font-size: 12px;
+    color: #a8a39b;
+}
+
+.main-nav a {
+    padding: 30px 0;
+    position: relative;
+}
+
+.main-nav a.active,
+.main-nav a:hover {
+    color: var(--text);
+}
+
+.main-nav a.active:after {
+    content: '';
+    height: 2px;
+    background: var(--accent);
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.icon-button,
+.menu-button {
+    border: 0;
+    background: none;
+    color: var(--text);
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #29251f;
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+}
+
+.menu-button {
+    display: none;
+}
+
+/* ========================================
+   PORTADA PRINCIPAL
+======================================== */
+
+.hero {
+    min-height: 535px;
+    padding: 80px 7.2% 65px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    overflow: hidden;
+    border-bottom: 1px solid #ffffff12;
+    background: radial-gradient(
+        ellipse at 77% 48%,
+        #30271b 0%,
+        #181612 24%,
+        #101010 58%
+    );
+}
+
+.hero-copy {
+    max-width: 530px;
+    position: relative;
+    z-index: 2;
+}
+
+.eyebrow {
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 0 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.eyebrow-line {
+    height: 1px;
+    width: 28px;
+    background: var(--accent);
+}
+
+h1 {
+    font-family: var(--serif);
+    font-size: clamp(48px, 5.8vw, 76px);
+    line-height: 1.08;
+    letter-spacing: -2.8px;
+    font-weight: 600;
+    margin: 0 0 22px;
+}
+
+h1 em,
+h2 em {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.hero-description {
+    max-width: 400px;
+    color: #aaa49b;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 30px;
+}
+
+.hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 27px;
+}
+
+.button {
+    border: 0;
+    padding: 13px 18px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 18px;
+    align-items: center;
+}
+
+.button-primary {
+    background: var(--accent);
+    color: #181510;
+}
+
+.button-primary:hover {
+    background: #e7c990;
+}
+
+.button-secondary {
+    background: #2b2925;
+    color: var(--text);
+    border: 1px solid var(--line);
+}
+
+.text-link {
+    font-size: 11px;
+    color: #d3cec5;
+    border-bottom: 1px solid #77716a;
+    padding-bottom: 5px;
+}
+
+.hero-note {
+    margin-top: 38px;
+    color: #77736c;
+    font-size: 10px;
+    letter-spacing: .3px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: #92a77c;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+/* ========================================
+   ILUSTRACIÓN DE PORTADA
+======================================== */
+
+.hero-art {
+    height: 370px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 800px;
+}
+
+.reel {
+    position: absolute;
+    border: 13px solid #777064;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        #1a1917 0 15%,
+        #8a8171 16% 20%,
+        #25231f 21% 100%
+    );
+    box-shadow: 0 18px 55px #000b, inset 0 0 25px #000;
+}
+
+.reel-large {
+    width: 270px;
+    height: 270px;
+    right: 16%;
+    top: 20px;
+}
+
+.reel-small {
+    width: 170px;
+    height: 170px;
+    left: 14%;
+    bottom: 15px;
+    border-width: 10px;
+    opacity: .8;
+}
+
+.reel i {
+    position: absolute;
+    width: 43px;
+    height: 43px;
+    background: #171614;
+    border: 7px solid #a89b83;
+    border-radius: 50%;
+    left: 50%;
+    top: 50%;
+    transform-origin: 0 0;
+}
+
+.reel i:nth-child(1) {
+    transform: rotate(0deg) translate(0, -88px);
+}
+
+.reel i:nth-child(2) {
+    transform: rotate(90deg) translate(0, -88px);
+}
+
+.reel i:nth-child(3) {
+    transform: rotate(180deg) translate(0, -88px);
+}
+
+.reel i:nth-child(4) {
+    transform: rotate(270deg) translate(0, -88px);
+}
+
+.reel b {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #c1b49b;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.reel-small i {
+    width: 27px;
+    height: 27px;
+    border-width: 4px;
+}
+
+.reel-small i:nth-child(1) {
+    transform: rotate(0deg) translate(0, -52px);
+}
+
+.reel-small i:nth-child(2) {
+    transform: rotate(90deg) translate(0, -52px);
+}
+
+.reel-small i:nth-child(3) {
+    transform: rotate(180deg) translate(0, -52px);
+}
+
+.reel-small i:nth-child(4) {
+    transform: rotate(270deg) translate(0, -52px);
+}
+
+.reel-small b {
+    width: 15px;
+    height: 15px;
+}
+
+.film-frame {
+    position: absolute;
+    width: 190px;
+    height: 90px;
+    border: 9px solid #8b806d;
+    opacity: .22;
+    transform: rotate(-22deg);
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0 20px,
+        #b6a78e 21px 24px
+    );
+}
+
+.frame-one {
+    top: 8px;
+    left: 10%;
+}
+
+.frame-two {
+    right: 0;
+    bottom: 0;
+    transform: rotate(18deg);
+}
+
+.projector-beam {
+    position: absolute;
+    width: 400px;
+    height: 190px;
+    background: linear-gradient(90deg, #d4b47a18, transparent);
+    clip-path: polygon(0 30%, 100% 0, 100% 100%, 0 70%);
+    right: -10%;
+    top: 24%;
+    filter: blur(12px);
+}
+
+.hero-art-caption {
+    position: absolute;
+    bottom: 0;
+    right: 5%;
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: #8f877a;
+}
+
+.hero-art-caption span {
+    color: var(--accent);
+    padding: 0 7px;
+}
+
+/* ========================================
+   CATÁLOGO
+======================================== */
+
+.catalog-section {
+    padding: 78px 7.2% 86px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+}
+
+.section-heading .eyebrow {
+    margin-bottom: 12px;
+}
+
+h2 {
+    font-family: var(--serif);
+    font-size: 38px;
+    letter-spacing: -1px;
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+.section-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+}
+
+.catalog-count {
+    font-size: 12px;
+    color: var(--text);
+    padding-bottom: 8px;
+}
+
+.catalog-count span {
+    color: var(--muted);
+}
+
+/* ========================================
+   BUSCADOR Y FILTROS
+======================================== */
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    margin-top: 35px;
+}
+
+.search-box {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 0 13px;
+    flex: 1;
+    max-width: 470px;
+    color: #a9a39a;
+}
+
+.search-box > span {
+    font-size: 22px;
+}
+
+.search-box input {
+    background: none;
+    border: 0;
+    outline: 0;
+    color: var(--text);
+    font: 12px var(--sans);
+    width: 100%;
+}
+
+.search-box kbd {
+    font-size: 9px;
+    color: #777;
+    border: 1px solid #444;
+    padding: 3px 5px;
+    white-space: nowrap;
+}
+
+.toolbar select {
+    background: var(--panel);
+    color: #c9c3b9;
+    border: 1px solid var(--line);
+    padding: 0 30px 0 13px;
+    font: 11px var(--sans);
+    outline: 0;
+}
+
+.filter-chips {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0 26px;
+    flex-wrap: wrap;
+}
+
+.chip {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: #9e9991;
+    padding: 7px 13px;
+    font: 10px var(--sans);
+    cursor: pointer;
+}
+
+.chip:hover,
+.chip.selected {
+    font-size-adjust: 1;
+    border-color: #ffffff;
+    color: #ffffff;
+    background: #e6dddd0b;
+}
+
+/* ========================================
+   TARJETAS DE PELÍCULAS
+======================================== */
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 17px;
+}
+
+.movie-card {
+    min-width: 0;
+    cursor: pointer;
+}
+
+.poster {
+    height: 245px;
+    background: linear-gradient(145deg, #37322a, #171614);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ffffff10;
+}
+
+.poster-art {
+    font-family: var(--serif);
+    font-size: 62px;
+    color: #d4c4a4;
+    opacity: .45;
+}
+
+.poster:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #000b, transparent 65%);
+}
+
+
+
+.movie-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.movie-title {
+    font-family: var(--fantasy);
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.movie-year {
+    font-size: 10px;
+    color: #88837a;
+}
+
+.movie-genre {
+    font-size: 9px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-top: 3px;
+    white-space: nowrap;
+}
+
+.movie-card:hover .poster {
+    border-color: #b89a67;
+    transform: translateY(-2px);
+    transition: .2s;
+}
+
+/* ========================================
+   BOTÓN DE FAVORITOS
+======================================== */
+
+.favorite-button {
+    position: absolute;
+    z-index: 2;
+    right: 10px;
+    top: 10px;
+    border: 1px solid #ffffff40;
+    background: #101010aa;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.favorite-button.is-favorite {
+    color: #e5b6a9;
+    border-color: #e5b6a9;
+}
+
+/* ========================================
+   ESTADO VACÍO Y AVISOS
+======================================== */
+
+.catalog-disclaimer {
+    margin: 34px 0 0;
+    color: #777168;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 55px 20px;
+    color: var(--muted);
+}
+
+.empty-icon {
+    font-size: 35px;
+    color: var(--accent);
+}
+
+.empty-state h3 {
+    font: 22px var(--serif);
+    color: var(--text);
+    margin: 10px;
+}
+
+.empty-state p {
+    font-size: 12px;
+}
+
+/* ========================================
+   SECCIÓN SOBRE CINELIBRE
+======================================== */
+
+.about-section {
+    background: #171613;
+    border-top: 1px solid #ffffff12;
+    border-bottom: 1px solid #ffffff12;
+    padding: 65px 12%;
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    align-items: center;
+    gap: 35px;
+}
+
+.about-symbol {
+    font-size: 65px;
+    color: var(--accent);
+    font-weight: 200;
+}
+
+.about-section .eyebrow {
+    margin-bottom: 13px;
+}
+
+.about-section h2 {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.about-section p:not(.eyebrow) {
+    font-size: 12px;
+    line-height: 1.9;
+    color: #9f9a91;
+    max-width: 530px;
+    margin: 0;
+}
+
+.about-section > .text-link {
+    align-self: end;
+    white-space: nowrap;
+    margin-bottom: 5px;
+}
+
+/* ========================================
+   PIE DE PÁGINA
+======================================== */
+
+footer {
+    padding: 28px 7.2%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #716d66;
+    font-size: 10px;
+}
+
+.footer-brand {
+    color: var(--text);
+    font-size: 11px;
+}
+
+.footer-brand .brand-mark {
+    width: 25px;
+    height: 25px;
+    font-size: 16px;
+}
+
+/* ========================================
+   VENTANA DE DETALLES Y REPRODUCTOR
+======================================== */
+
+.movie-dialog {
+    width: min(600px, calc(100% - 32px));
+    background: #1a1917;
+    color: var(--text);
+    border: 1px solid #514a3e;
+    padding: 30px;
+    max-height: 85vh;
+}
+
+.movie-dialog::backdrop {
+    background: #000c;
+    backdrop-filter: blur(4px);
+}
+
+.dialog-close {
+    position: absolute;
+    right: 14px;
+    top: 9px;
+    background: none;
+    border: 0;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.dialog-kicker {
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 2px;
+}
+
+.dialog-title {
+    font: 34px var(--serif);
+    margin: 9px 0;
+}
+
+.dialog-description {
+    font-size: 13px;
+    color: #aaa49b;
+    line-height: 1.8;
+}
+
+.rights-note {
+    border-left: 2px solid var(--accent);
+    padding: 10px 14px;
+    background: #ffffff08;
+    font-size: 11px;
+    line-height: 1.7;
+    color: #c4bdb2;
+    margin: 20px 0;
+}
+
+.dialog-source {
+    color: var(--accent);
+    font-size: 11px;
+}
+
+.disabled-player {
+    padding: 30px 15px;
+    background: #111;
+    text-align: center;
+    margin-top: 20px;
+    color: #888;
+    font-size: 11px;
+}
+
+.disabled-player strong {
+    display: block;
+    color: #ddd;
+    font: 20px var(--serif);
+    margin-bottom: 8px;
+}
+
+/* ========================================
+   DISEÑO RESPONSIVE - TABLET
+======================================== */
+
+@media (max-width: 900px) {
+
+    .topbar {
+        padding: 0 5%;
+    }
+
+    .hero,
+    .catalog-section {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+
+    .hero-art {
+        transform: scale(.85);
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .poster {
+        height: 220px;
+    }
+
+    .about-section {
+        padding: 55px 7%;
+        grid-template-columns: 60px 1fr;
+    }
+
+    .about-section > .text-link {
+        grid-column: 2;
+    }
+}
+
+/* ========================================
+   DISEÑO RESPONSIVE - MÓVILES
+======================================== */
+
+@media (max-width: 620px) {
+
+    .topbar {
+        height: 65px;
+    }
+
+    .main-nav {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: #181818;
+        padding: 10px 6%;
+        flex-direction: column;
+        gap: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .main-nav.open {
+        display: flex;
+    }
+
+    .main-nav a {
+        padding: 13px 0;
+    }
+
+    .main-nav a.active:after {
+        display: none;
+    }
+
+    .menu-button {
+        display: block;
+        margin-left: auto;
+        margin-right: 12px;
+        font-size: 19px;
+    }
+
+    .top-actions {
+        gap: 9px;
+    }
+
+    .hero {
+        padding-top: 65px;
+        grid-template-columns: 1fr;
+        min-height: unset;
+    }
+
+    .hero-art {
+        height: 260px;
+        transform: scale(.8);
+        margin-top: 15px;
+    }
+
+    .hero-copy {
+        max-width: 100%;
+    }
+
+    h1 {
+        font-size: 55px;
+    }
+
+    .catalog-section {
+        padding-top: 55px;
+        padding-bottom: 60px;
+    }
+
+    .section-heading {
+        align-items: start;
+        gap: 10px;
+        flex-direction: column;
+    }
+
+    .section-heading h2 {
+        font-size: 33px;
+    }
+
+    .catalog-count {
+        padding: 0;
+    }
+
+    .toolbar {
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        max-width: none;
+        flex-basis: 100%;
+    }
+
+    .toolbar select {
+        height: 40px;
+        flex: 1;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 12px;
+    }
+
+    .poster {
+        height: 205px;
+    }
+
+    .poster-label {
+        font-size: 17px;
+    }
+
+    .movie-title {
+        font-size: 14px;
+    }
+
+    .movie-genre {
+        font-size: 8px;
+    }
+
+    .about-section {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 45px 7%;
+    }
+
+    .about-symbol {
+        font-size: 45px;
+    }
+
+    .about-section > .text-link {
+        grid-column: 1;
+        justify-self: start;
+        margin-top: 10px;
+    }
+
+    footer {
+        padding: 25px 6%;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    footer > span:nth-child(2) {
+        order: 3;
+        width: 100%;
+    }
+}
+
+/* ========================================
+   MÓVILES PEQUEÑOS
+======================================== */
+
+@media (max-width: 380px) {
+
+    .movie-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .poster {
+        height: 175px;
+    }
+
+    .filter-chips {
+        gap: 5px;
+    }
+
+    .chip {
+        padding: 7px 9px;
+    }
+}
+
+.admin-footer-link{font-size:10px;color:#716d66}.admin-footer-link:hover{color:var(--accent)}.movie-video{width:100%;max-height:420px;background:#000;margin-top:20px}.dialog-poster{max-width:130px;max-height:180px;object-fit:cover;float:right;margin:8px 0 15px 18px;border:1px solid var(--line)}
+
+.poster {
+    position: relative;
+    overflow: hidden;
+}
+
+.poster-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    z-index: 100;
+    pointer-events: none;
+}
+
+.poster-label {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 2;
+    color: #ffffff;
+    font-size: 0px;
+    font-weight: bold;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+}
+.favorite-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    pointer-events: auto;
+}
+
+
+
+
+
+
+
+/* Reproductor externo adaptable */
+.external-player{width:100%;aspect-ratio:16/9;background:#000;margin-top:1.5rem;border-radius:10px;overflow:hidden}.external-player iframe{display:block;width:100%;height:100%;border:0}.movie-video{width:100%;aspect-ratio:16/9;max-height:75vh;background:#000;border:0;border-radius:10px;margin-top:1.5rem}
+
+/* =====================================
+   CINE LIBRE - MODAL DE REPRODUCCIÓN
+===================================== */
+
+#movieDialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+
+    width: min(900px, calc(100vw - 40px));
+    max-width: 900px;
+    max-height: 92vh;
+
+    margin: 0;
+    padding: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    box-sizing: border-box;
+}
+
+/* Contenido del modal */
+#dialogContent {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 30px;
+}
+
+/* Reproductor externo */
+.external-player {
+    position: relative;
+
+    width: 100%;
+    max-width: 100%;
+
+    aspect-ratio: 16 / 9;
+
+    margin: 14px auto 0;
+    padding: 0;
+
+    overflow: hidden;
+    border-radius: 14px;
+
+    background: #000;
+}
+
+/* Iframe */
+.external-player iframe.movie-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: block;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Vídeos directos */
+#dialogContent > video.movie-video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+
+    margin: 14px auto 0;
+    border-radius: 14px;
+    background: #000;
+}
+
+/* Espacio entre fuente y reproductor */
+.dialog-source {
+    display: inline-block;
+    margin-bottom: 0;
+}
+
+/* Botón de cerrar */
+#movieDialog > button {
+    position: sticky;
+    top: 10px;
+    z-index: 20;
+}
+
+/* Adaptación a móviles */
+@media (max-width: 650px) {
+    #movieDialog {
+        width: calc(100vw - 20px);
+        max-height: 94vh;
+    }
+
+    #dialogContent {
+        padding: 18px;
+    }
+
+    .external-player {
+        border-radius: 9px;
+    }
+}
+
+.content-type-label {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: rgba(20, 19, 17, 0.85);
+    color: #f0d7a5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.series-list {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.series-option {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: #1b1a18;
+    color: #f4f0e8;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.series-option:hover {
+    background: #292722;
+    border-color: #c6a56b;
+}
+
+#seriesContent h3,
+#moviePlayer h3 {
+    margin-top: 24px;
+    margin-bottom: 12px;
+}
+
+
+/* DESPLEGABLES DE TEMPORADAS Y EPISODIOS */
+.series-selects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.series-selects label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.series-selects select {
+    width: 100%;
+    padding: 12px;
+    background: #111;
+    color: #eee;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    font: 12px var(--sans);
+}
+
+.series-selects select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.series-selects select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Reproductor del episodio */
+#moviePlayer {
+    margin-top: 24px;
+}
+
+#moviePlayer h3 {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+    .series-selects {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ========================================
+   AJUSTE DE CARÁTULAS - CINE LIBRE
+======================================== */
+
+/* Catálogo: tarjetas con ancho adecuado */
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px 18px;
+}
+
+/* Carátula vertical */
+.poster {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Imagen ocupando toda la carátula */
+.poster-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Etiqueta de título sobre la carátula */
+.poster-label {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 2;
+    
+}
+
+/* Móviles: mantener dos columnas */
+@media (max-width: 620px) {
+    .movie-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 12px;
+    }
+
+    .poster {
+        aspect-ratio: 2 / 3;
+        height: auto;
+    }
+}
+
+/* ========================================
+   BOTÓN REPORTAR PROBLEMA
+======================================== */
+
+.report-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}
+
+.report-button {
+    background: transparent;
+    color: #e5b85c;
+    border: 1px solid #e5b85c;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.report-button:hover {
+    background: #e5b85c;
+    color: #111;
+}
+
+.report-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

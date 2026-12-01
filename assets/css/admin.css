@@ -1,0 +1,381 @@
+.admin-body{min-height:100vh}.admin-topbar{justify-content:space-between}.admin-label{font-size:10px;letter-spacing:2px;color:var(--accent)}.admin-main{width:min(1180px,86%);margin:65px auto 100px}.admin-panel{background:#181818;border:1px solid var(--line);padding:28px}.login-panel{max-width:470px;margin:8vh auto}.admin-title{font:600 clamp(42px,5vw,62px)/1.05 var(--serif);letter-spacing:-2px;margin:0 0 15px}.admin-title em{color:var(--accent)}.admin-muted{color:var(--muted);font-size:12px;line-height:1.7}.admin-form{display:flex;flex-direction:column;gap:17px}.admin-form label{display:flex;flex-direction:column;gap:7px;color:#c8c1b6;font-size:11px}.admin-form input,.admin-form select,.admin-form textarea{width:100%;border:1px solid #393733;background:#111;color:#eee;padding:12px;font:12px var(--sans);outline:none;border-radius:0}.admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus{border-color:var(--accent)}.admin-form input[type=file]{font-size:10px}.admin-form .button{align-self:flex-start}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-grid .wide{grid-column:1/-1}.admin-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.admin-heading .admin-title{font-size:50px}.admin-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:20px;align-items:start}.admin-panel h2{font:24px var(--serif);margin:0 0 20px}.rights-box{border:1px solid #514631;background:#d8b77a08;padding:17px;display:flex;flex-direction:column;gap:13px}.rights-box h3{font:18px var(--serif);margin:0}.rights-box p{color:#a9a197;font-size:11px;line-height:1.7;margin:0}.admin-form .check-line{display:flex;flex-direction:row;align-items:flex-start;gap:9px;line-height:1.6}.admin-form .check-line input{width:auto;margin-top:2px;accent-color:#d8b77a}.library-title{display:flex;justify-content:space-between;align-items:start;gap:10px}.library-title h2{margin-bottom:5px}.library-title .button{padding:9px;font-size:10px}.admin-movies{display:flex;flex-direction:column;gap:10px}.admin-movie{padding:13px;background:#111;border:1px solid #302e2a}.admin-movie strong{display:block;font:16px var(--serif);margin-bottom:5px}.admin-movie small{color:#969087;font-size:10px}.admin-movie .movie-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.admin-movie button{background:#24221e;border:1px solid #454037;color:#d7c7a7;padding:7px 9px;font:10px var(--sans);cursor:pointer}.admin-movie button.danger{color:#e3a59a}.status{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#d8b77a}.status.published{color:#9eb78a}.form-message{font-size:11px;color:#d8b77a;min-height:14px}.form-message.error{color:#e3a59a}.empty-admin{font-size:11px;color:#888;padding:20px 0}@media(max-width:850px){.admin-layout{grid-template-columns:1fr}.admin-main{width:92%}}@media(max-width:560px){.admin-topbar{padding:0 4%}.admin-label{display:none}.admin-main{margin:35px auto 65px}.admin-panel{padding:20px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.admin-heading{align-items:flex-start;gap:12px;flex-direction:column}.admin-heading .admin-title{font-size:44px}}
+/* ==================================================
+   ADMINISTRACIÓN DE SERIES
+================================================== */
+
+.series-admin {
+    margin-top: 30px;
+}
+
+.series-admin h2 {
+    margin-bottom: 10px;
+}
+
+.series-admin h3 {
+    margin-top: 24px;
+    margin-bottom: 16px;
+}
+
+.series-admin hr {
+    margin: 30px 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.series-admin .admin-form {
+    margin-top: 20px;
+}
+
+.series-admin select,
+.series-admin input,
+.series-admin textarea {
+    width: 100%;
+}
+
+.series-admin [hidden] {
+    display: none !important;
+}
+
+.series-admin .form-message {
+    margin-top: 12px;
+}
+
+.series-admin .form-message.success {
+    color: #8bd49a;
+}
+
+.series-admin .form-message.error {
+    color: #ff8c8c;
+}
+
+.series-admin .admin-movie {
+    margin-top: 12px;
+}
+
+.series-admin .admin-movie small {
+    display: block;
+    margin-top: 6px;
+    opacity: 0.7;
+}
+
+@media (max-width: 700px) {
+    .series-admin {
+        padding: 18px;
+    }
+
+    .series-admin .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .series-admin .form-grid .wide {
+        grid-column: auto;
+    }
+}
+
+
+/* PANEL DE PELÍCULAS REGISTRADAS */
+.library-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 620px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Título y botón actualizar */
+.library-panel .library-title {
+    flex-shrink: 0;
+    margin-bottom: 15px;
+}
+
+/* BUSCADOR */
+.library-search {
+    flex-shrink: 0;
+    margin-bottom: 14px;
+}
+
+.library-search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    background: #111;
+    color: #eee;
+    border: 1px solid #393733;
+    font: 12px var(--sans);
+    outline: none;
+    border-radius: 0;
+}
+
+.library-search input:focus {
+    border-color: var(--accent);
+}
+
+.library-search input::placeholder {
+    color: #777;
+}
+
+/* LISTA CON SCROLL INTERNO */
+.library-panel .admin-movies {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #514631 #111;
+}
+
+/* Scroll para Chrome, Edge y Brave */
+.library-panel .admin-movies::-webkit-scrollbar {
+    width: 7px;
+}
+
+.library-panel .admin-movies::-webkit-scrollbar-track {
+    background: #111;
+}
+
+.library-panel .admin-movies::-webkit-scrollbar-thumb {
+    background: #514631;
+}
+
+.library-panel .admin-movies::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* En pantallas pequeñas */
+@media (max-width: 850px) {
+    .library-panel {
+        max-height: 600px;
+    }
+}
+
+/* =========================================
+   ADMINISTRAR SERIES
+========================================= */
+
+.series-admin {
+    margin-top: 30px;
+}
+
+/* Encabezado */
+.series-admin .admin-heading {
+    margin-bottom: 25px;
+}
+
+.series-admin .admin-title {
+    font-size: clamp(36px, 4vw, 50px);
+}
+
+/* Distribución formulario + lista */
+.series-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, .8fr);
+    gap: 20px;
+    align-items: start;
+}
+
+/* Paneles */
+.series-create-panel,
+.series-library-panel {
+    min-width: 0;
+    height: 100%;
+}
+
+/* Formulario */
+.series-create-panel h3 {
+    font: 24px var(--serif);
+    margin: 0 0 25px;
+}
+
+.series-create-panel .admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.series-create-panel .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.series-create-panel .form-grid .wide {
+    grid-column: 1 / -1;
+}
+
+/* Lista de series */
+.series-library-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.series-library-panel .library-title {
+    margin-bottom: 0;
+    align-items: center;
+}
+
+.series-library-panel .library-title h2 {
+    font: 24px var(--serif);
+    margin: 0 0 5px;
+}
+
+.series-library-panel .library-title .admin-muted {
+    margin: 0;
+}
+
+/* Botón actualizar */
+.series-library-panel .library-title .button {
+    padding: 9px 12px;
+    font-size: 10px;
+    flex-shrink: 0;
+}
+
+/* Buscador */
+.series-search {
+    width: 100%;
+    border: 1px solid #393733;
+    background: #111;
+    color: #eee;
+    padding: 12px;
+    font: 12px var(--sans);
+    outline: none;
+    border-radius: 0;
+}
+
+.series-search:focus {
+    border-color: var(--accent);
+}
+
+/* Scroll de tarjetas */
+.series-library-panel .admin-movies {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    max-height: 420px;
+    overflow-y: auto;
+
+    padding-right: 7px;
+}
+
+/* Scroll personalizado */
+.series-library-panel .admin-movies::-webkit-scrollbar {
+    width: 6px;
+}
+
+.series-library-panel .admin-movies::-webkit-scrollbar-track {
+    background: #111;
+}
+
+.series-library-panel .admin-movies::-webkit-scrollbar-thumb {
+    background: #514631;
+}
+
+.series-library-panel .admin-movies::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* Tarjetas */
+.series-library-panel .admin-movie {
+    padding: 13px;
+    background: #111;
+    border: 1px solid #302e2a;
+}
+
+.series-library-panel .admin-movie strong {
+    display: block;
+    font: 16px var(--serif);
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.series-library-panel .admin-movie small {
+    color: #969087;
+    font-size: 10px;
+}
+
+/* Botones */
+.series-library-panel .movie-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.series-library-panel .admin-movie button {
+    background: #24221e;
+    border: 1px solid #454037;
+    color: #d7c7a7;
+    padding: 7px 9px;
+    font: 10px var(--sans);
+    cursor: pointer;
+}
+
+.series-library-panel .admin-movie button:hover {
+    border-color: var(--accent);
+}
+
+.series-library-panel .admin-movie button.danger {
+    color: #e3a59a;
+}
+
+/* Contenido de serie */
+.series-content-panel {
+    margin-top: 20px;
+}
+
+.series-content-panel h2 {
+    font: 24px var(--serif);
+    margin-bottom: 20px;
+}
+
+.series-content-panel h3 {
+    margin-top: 25px;
+    margin-bottom: 15px;
+}
+
+.series-content-panel hr {
+    margin: 25px 0;
+    border: 0;
+    border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.series-admin [hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 850px) {
+    .series-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .series-library-panel .admin-movies {
+        max-height: 350px;
+    }
+}
+
+@media (max-width: 560px) {
+    .series-admin .admin-panel {
+        padding: 20px;
+    }
+
+    .series-create-panel .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .series-create-panel .form-grid .wide {
+        grid-column: auto;
+    }
+
+    .series-library-panel .library-title {
+        align-items: flex-start;
+    }
+
+    .series-library-panel .library-title h2 {
+        font-size: 21px;
+    }
+}

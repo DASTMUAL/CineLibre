@@ -1,0 +1,406 @@
+
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101010">
+
+    <meta
+        name="description"
+        content="CineLibre: descubre cine de dominio público, con información de derechos y fuentes verificables."
+    >
+
+    <title>CineLibre — Cine libre para todos</title>
+
+    <!-- Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Estilos -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="topbar">
+
+        <a
+            class="brand"
+            href="#inicio"
+            aria-label="CineLibre, inicio"
+        >
+            <span class="brand-mark">C</span>
+
+            <span>
+                CINE<span class="brand-light">LIBRE</span>
+            </span>
+        </a>
+
+        <nav
+            class="main-nav"
+            aria-label="Navegación principal"
+        >
+            <a class="active" href="#inicio">Inicio</a>
+            <a href="#catalogo">Explorar</a>
+            
+        </nav>
+
+        <button
+            class="menu-button"
+            id="menuButton"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+        >
+            ☰
+        </button>
+
+        <div class="top-actions">
+
+            <button
+                class="icon-button"
+                id="favoritesToggle"
+                title="Ver favoritos"
+                aria-label="Ver favoritos"
+            >
+                ♡
+            </button>
+
+            <span class="avatar">CL</span>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main id="inicio">
+
+        <!-- ==================== HERO ==================== -->
+        <section class="hero">
+
+            <div class="hero-copy">
+
+                <p class="eyebrow">
+                    <span class="eyebrow-line"></span>
+                    EL CINE ES DE TODOS
+                </p>
+
+                <h1>
+                    Grandes historias.<br>
+                    <em>AWOO</em>
+                </h1>
+
+                
+
+                <div class="hero-actions">
+
+                    <a
+                        class="button button-primary"
+                        href="#catalogo"
+                    >
+                        Explorar películas
+                        <span>↗</span>
+                    </a>
+
+                    <a
+                        class="text-link"
+                        href="#acerca"
+                    >
+                        Conoce CineLibre
+                    </a>
+
+                </div>
+
+                
+
+            </div>
+
+
+            <!-- Ilustración del proyector -->
+            <div
+                class="hero-art"
+                aria-label="Proyector de cine clásico"
+            >
+
+                <div class="film-frame frame-one"></div>
+                <div class="film-frame frame-two"></div>
+
+                <div class="reel reel-large">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <b></b>
+                </div>
+
+                <div class="reel reel-small">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <b></b>
+                </div>
+
+                <div class="projector-beam"></div>
+
+                <div class="hero-art-caption">
+                    EST. 2026
+                    <span>—</span>
+                    CINE PARA TODOS
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================== CATÁLOGO ==================== -->
+        <section
+            class="catalog-section"
+            id="catalogo"
+        >
+
+            <!-- Encabezado del catálogo -->
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="eyebrow">
+                        UNA VENTANA AL PASADO
+                    </p>
+
+                    <h2>Explora el catálogo</h2>
+
+                    <p class="section-subtitle">
+                        Clásicos, joyas olvidadas y obras históricas.
+                    </p>
+
+                </div>
+
+                <div
+                    class="catalog-count"
+                    id="catalogCount"
+                >
+                    0 títulos
+                    <span>disponibles</span>
+                </div>
+
+            </div>
+
+
+            <!-- Barra de búsqueda y filtros -->
+            <div class="toolbar">
+
+                <label class="search-box">
+
+                    <span>⌕</span>
+
+                    <input
+                        id="searchInput"
+                        type="search"
+                        placeholder="Buscar películas, directores..."
+                        autocomplete="off"
+                    >
+
+                    <kbd>⌘ K</kbd>
+
+                </label>
+
+
+                <!-- Filtro por género -->
+                <select
+                    id="genreFilter"
+                    aria-label="Filtrar por género"
+                >
+                    <option value="all">Todos los géneros</option>
+                    <option value="accion">Acción</option>
+                    <option value="animacion">Animación</option>
+                    <option value="aventura">Aventura</option>
+                    <option value="biografico">Biográfico</option>
+                    <option value="ciencia-ficcion">Ciencia ficción</option>
+                    <option value="comedia">Comedia</option>
+                    <option value="crimen">Crimen / Policial</option>
+                    <option value="deportes">Deportes</option>
+                    <option value="documental">Documental</option>
+                    <option value="drama">Drama</option>
+                    <option value="familiar">Familiar / Infantil</option>
+                    <option value="fantasia">Fantasía</option>
+                    <option value="guerra">Guerra / Bélico</option>
+                    <option value="historico">Histórico</option>
+                    <option value="misterio">Misterio</option>
+                    <option value="musical">Musical</option>
+                    <option value="romance">Romance</option>
+                    <option value="suspenso">Suspenso / Thriller</option>
+                    <option value="terror">Terror</option>
+                    <option value="western">Western</option>
+                    <option value="otro">Otro</option>
+                </select>
+
+
+                <!-- Ordenar películas -->
+                <select
+                    id="sortSelect"
+                    aria-label="Ordenar películas"
+                >
+                    <option value="featured">Destacadas</option>
+                    <option value="oldest">Más antiguas</option>
+                    <option value="newest">Más recientes</option>
+                    <option value="az">A - Z</option>
+                </select>
+
+            </div>
+
+
+            <!-- Filtros rápidos -->
+            <div
+                class="filter-chips"
+                id="filterChips"
+            >
+
+                <button
+                    class="chip selected"
+                    data-genre="all"
+                >
+                    Todo
+                </button>
+
+                <button class="chip" data-genre="accion">Acción</button>
+                <button class="chip" data-genre="animacion">Animación</button>
+                <button class="chip" data-genre="aventura">Aventura</button>
+                <button class="chip" data-genre="biografico">Biográfico</button>
+                <button class="chip" data-genre="ciencia-ficcion">Ciencia ficción</button>
+                <button class="chip" data-genre="comedia">Comedia</button>
+                <button class="chip" data-genre="crimen">Crimen / Policial</button>
+                <button class="chip" data-genre="deportes">Deportes</button>
+                <button class="chip" data-genre="documental">Documental</button>
+                <button class="chip" data-genre="drama">Drama</button>
+                <button class="chip" data-genre="familiar">Familiar / Infantil</button>
+                <button class="chip" data-genre="fantasia">Fantasía</button>
+                <button class="chip" data-genre="guerra">Guerra / Bélico</button>
+                <button class="chip" data-genre="historico">Histórico</button>
+                <button class="chip" data-genre="misterio">Misterio</button>
+                <button class="chip" data-genre="musical">Musical</button>
+                <button class="chip" data-genre="romance">Romance</button>
+                <button class="chip" data-genre="suspenso">Suspenso / Thriller</button>
+                <button class="chip" data-genre="terror">Terror</button>
+                <button class="chip" data-genre="western">Western</button>
+                <button class="chip" data-genre="otro">Otro</button>
+
+            </div>
+
+
+            <!-- Películas cargadas por JavaScript -->
+            <div
+                class="movie-grid"
+                id="movieGrid"
+                aria-live="polite"
+            ></div>
+
+
+            <!-- Estado cuando no hay resultados -->
+            <div
+                class="empty-state"
+                id="emptyState"
+                hidden
+            >
+
+                <div class="empty-icon">⌕</div>
+
+                <h3>No encontramos películas</h3>
+
+                <p>
+                    Prueba con otro título o cambia los filtros.
+                </p>
+
+                <button
+                    class="button button-secondary"
+                    id="clearFilters"
+                >
+                    Limpiar filtros
+                </button>
+
+            </div>
+
+
+            
+
+        </section>
+
+
+        <!-- ==================== SOBRE EL PROYECTO ==================== -->
+        
+
+    </main>
+
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+
+        <a
+            class="brand footer-brand"
+            href="#inicio"
+        >
+            <span class="brand-mark">C</span>
+
+            <span>
+                CINE<span class="brand-light">LIBRE</span>
+            </span>
+        </a>
+
+        <span>
+            Un proyecto para descubrir y preservar el cine.
+        </span>
+
+        <span>
+            © 2026 CineLibre
+        </span>
+
+        <a
+            class="admin-footer-link"
+            href="/admin"
+        >
+            Administración
+        </a>
+
+    </footer>
+
+
+    <!-- ==================== DIÁLOGO DE PELÍCULA ==================== -->
+    <dialog
+        id="movieDialog"
+        class="movie-dialog"
+    >
+
+        <button
+            class="dialog-close"
+            id="dialogClose"
+            aria-label="Cerrar"
+        >
+            ×
+        </button>
+
+        <div id="dialogContent"></div>
+
+    </dialog>
+
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="assets/js/movies.js"></script>
+    <script src="assets/js/player.js"></script>
+    <script src="assets/js/search.js"></script>
+    <script src="assets/js/app.js"></script>
+
+</body>
+</html>
