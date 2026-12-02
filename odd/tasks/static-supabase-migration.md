@@ -25,10 +25,11 @@ Branch: `feat/static-supabase-migration` | Delivery strategy: `ask-on-risk` (for
 - [x] **T2** (`S3, S4`, route: `inline`, status: `done`): Add Supabase client/config modules (`assets/js/supabase-config.js`, `assets/js/supabase-client.js`) and wire `@supabase/supabase-js` in `index.html` and `admin.html`.
 - [x] **T3** (`S3`, route: `inline`, status: `done`): Migrate public catalog and player (`assets/js/app.js`, `assets/js/player.js`) to Supabase queries.
 - [x] **T4** (`S4`, route: `inline`, status: `done`): Migrate admin panel (`admin.html`, `assets/js/admin.js`, `assets/js/admin-series.js`) to Supabase Auth, DB, and Storage.
-- [ ] **T5** (`S5`, route: `inline`, status: `in_progress`): Add static hosting config (`_redirects`, `netlify.toml`) and update `README.md`.
+- [x] **T5** (`S5`, route: `inline`, status: `done`): Add static hosting config (`_redirects`, `netlify.toml`) and update `README.md`.
 - [ ] **T6** (`S1-S5`, route: `inline`, status: `pending`): Apply schema to target Supabase project (upon user authorization) and run end-to-end verification + `get_advisors`.
 
 ## Log
 
 - **L1 (2026-12-02):** User request: "creemos un branch y vamos con un ciclo odd para migrar a sitio estatico que hable con supabase"
 - **L2 (2026-12-02):** Explored codebase via read-only explorer. Confirmed `server.js` uses MySQL (`movies`, `seasons`, `episodes`, `reports`, `admins`, `sessions`) and `multer` only accepts `poster` image uploads (`uploads/movies` is unused). Created branch `feat/static-supabase-migration` from `main`.
+- **L3 (2026-12-02):** Engram mirror pending (`unknown_project` for `cinelibre`). Completed T1 (`333cba1`), T2 (`2ad05db`), T3 (`29c4640`), T4 (`acfebe4`), and T5 (`_redirects`, `netlify.toml`, `README.md`). All JS files passed `node --check` and zero `/api/` references remain in `assets/js/`. Awaiting user authorization for target Supabase project to execute T6.

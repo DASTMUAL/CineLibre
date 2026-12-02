@@ -54,6 +54,18 @@ Este MVP está pensado para desarrollo/local. Antes de publicarlo en Internet, u
 CineLibre utiliza `node:sqlite`, integrado en Node.js 22.5 y posteriores. No requiere `better-sqlite3`, `connect-sqlite3`, compiladores ni módulos nativos adicionales. Las sesiones y los datos del catálogo se guardan en `server/data/cinelibre.sqlite`.
 
 
+## Despliegue estático gratuito (Netlify / Cloudflare Pages + Supabase)
+
+CineLibre puede desplegarse como sitio 100% estático sin servidor Node.js:
+
+1. **Supabase (Base de datos, Auth y Storage de pósters):**
+   - Crea un proyecto en Supabase y ejecuta [supabase/schema.sql](supabase/schema.sql) en el **SQL Editor**.
+   - En **Authentication -> Users**, crea el usuario administrador (email y contraseña) y asígnale `{"role": "admin"}` en `app_metadata` (desde el Dashboard o SQL/API administrativa; nunca en `user_metadata`).
+   - Copia tu `Project URL` y tu clave pública (`publishable` / `anon`) en [assets/js/supabase-config.js](assets/js/supabase-config.js). Nunca expongas `service_role`.
+2. **Netlify o Cloudflare Pages:**
+   - Publica la raíz del repositorio (`.`) sin comando de build.
+   - [_redirects](_redirects) y [netlify.toml](netlify.toml) resuelven `/admin` hacia `/admin.html`.
+
 ## Reproducción externa
 
 CineLibre no almacena archivos de películas. En el formulario del administrador se registra un póster y una URL de reproducción. Para reproductores integrados se debe pegar la URL oficial de inserción (`embed`) que proporcione el servicio y que esté autorizada para ese contenido. Para un archivo alojado en un proveedor externo, se puede elegir “Enlace directo a vídeo MP4 / WEBM”. El servidor solo guarda la URL y los metadatos; el vídeo se transmite desde el proveedor externo.
