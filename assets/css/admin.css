@@ -388,30 +388,110 @@
     margin-bottom: 15px;
 }
 
-/* BUSCADOR */
 .library-search {
     flex-shrink: 0;
     margin-bottom: 14px;
 }
 
-.library-search input {
+.library-search input,
+.series-search {
     width: 100%;
     box-sizing: border-box;
-    padding: 12px;
-    background: #111;
-    color: #eee;
-    border: 1px solid #393733;
-    font: 12px var(--sans);
+    padding: 11px 12px;
+    background: #100f0d;
+    color: var(--text);
+    border: 1px solid var(--line);
+    font: 13px var(--sans);
     outline: none;
     border-radius: 0;
+    transition: border-color 0.16s ease;
 }
 
-.library-search input:focus {
+.library-search input:focus,
+.series-search:focus {
     border-color: var(--accent);
 }
 
-.library-search input::placeholder {
-    color: #777;
+.library-search input::placeholder,
+.series-search::placeholder {
+    color: var(--muted);
+}
+
+.admin-view-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.poster-preview {
+    margin-top: 8px;
+    width: 84px;
+    aspect-ratio: 2 / 3;
+    border: 1px solid var(--line);
+    background: #100f0d;
+    overflow: hidden;
+}
+
+.poster-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.reports-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.reports-toolbar label {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.reports-toolbar select {
+    border: 1px solid var(--line);
+    background: #100f0d;
+    color: var(--text);
+    padding: 9px 12px;
+    font: 13px var(--sans);
+}
+
+.report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.report-status-pill {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+}
+
+.report-status-pill.status-pending {
+    border-color: rgba(216, 183, 122, 0.45);
+    color: var(--accent);
+}
+
+.report-status-pill.status-reviewing {
+    border-color: rgba(154, 192, 224, 0.45);
+    color: #9ac0e0;
+}
+
+.report-status-pill.status-resolved {
+    border-color: rgba(158, 183, 138, 0.45);
+    color: #9eb78a;
 }
 
 /* LISTA CON SCROLL INTERNO */
@@ -530,93 +610,9 @@
     flex-shrink: 0;
 }
 
-/* Buscador */
-.series-search {
-    width: 100%;
-    border: 1px solid #393733;
-    background: #111;
-    color: #eee;
-    padding: 12px;
-    font: 12px var(--sans);
-    outline: none;
-    border-radius: 0;
-}
-
-.series-search:focus {
-    border-color: var(--accent);
-}
-
-/* Scroll de tarjetas */
-.series-library-panel .admin-movies {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-
-    max-height: 420px;
-    overflow-y: auto;
-
-    padding-right: 7px;
-}
-
-/* Scroll personalizado */
-.series-library-panel .admin-movies::-webkit-scrollbar {
-    width: 6px;
-}
-
-.series-library-panel .admin-movies::-webkit-scrollbar-track {
-    background: #111;
-}
-
-.series-library-panel .admin-movies::-webkit-scrollbar-thumb {
-    background: #514631;
-}
-
-.series-library-panel .admin-movies::-webkit-scrollbar-thumb:hover {
-    background: var(--accent);
-}
-
-/* Tarjetas */
-.series-library-panel .admin-movie {
-    padding: 13px;
-    background: #111;
-    border: 1px solid #302e2a;
-}
-
+/* Tarjetas de series heredan de .admin-movie */
 .series-library-panel .admin-movie strong {
-    display: block;
-    font: 16px var(--serif);
-    margin-bottom: 5px;
     overflow-wrap: anywhere;
-}
-
-.series-library-panel .admin-movie small {
-    color: var(--muted);
-    font-size: 12px;
-}
-
-/* Botones */
-.series-library-panel .movie-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-}
-
-.series-library-panel .admin-movie button {
-    background: #24221e;
-    border: 1px solid #454037;
-    color: #d7c7a7;
-    padding: 7px 9px;
-    font: 10px var(--sans);
-    cursor: pointer;
-}
-
-.series-library-panel .admin-movie button:hover {
-    border-color: var(--accent);
-}
-
-.series-library-panel .admin-movie button.danger {
-    color: #e3a59a;
 }
 
 /* Contenido de serie */

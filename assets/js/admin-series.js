@@ -875,6 +875,11 @@ function editSeries(seriesId) {
     seriesForm.elements.namedItem('sourceUrl').value =
         series.source_url || series.sourceUrl || '';
 
+    window.CineLibreAdminUI?.setPosterPreview(
+        'seriesPosterPreview',
+        series.poster_path || series.posterPath || ''
+    );
+
     seriesMessage.textContent =
         `Editando serie: ${series.title}`;
 
@@ -895,13 +900,16 @@ function editSeries(seriesId) {
 function cancelSeriesEdit() {
     editingSeriesId = null;
     seriesForm.reset();
+    window.CineLibreAdminUI?.setPosterPreview('seriesPosterPreview', '');
 
     const submitButton = seriesForm.querySelector('[type="submit"]');
-    submitButton.textContent = 'Crear serie ＋';
+    submitButton.textContent = 'Crear serie';
 
     const cancelButton = document.getElementById('cancelSeriesEdit');
     if (cancelButton) cancelButton.remove();
 }
+
+window.CineLibreAdminUI?.bindPosterPreview(seriesForm, 'seriesPosterPreview');
 
 
 function addSeriesCancelButton() {

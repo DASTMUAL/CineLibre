@@ -16,11 +16,61 @@ const reportsPendingBadge = document.getElementById('reportsPendingBadge');
 const reportStatusFilter = document.getElementById('reportStatusFilter');
 const refreshReportsButton = document.getElementById('refreshReportsButton');
 
-const adminCatalogView = document.getElementById('adminCatalogView');
+const adminMoviesView = document.getElementById('adminMoviesView');
+const adminSeriesView = document.getElementById('adminSeriesView');
 const adminReportsView = document.getElementById('adminReportsView');
 
 let editingMovieId = null;
 let reportsCache = [];
+
+function setPosterPreview(previewId, src) {
+    const container = document.getElementById(previewId);
+    if (!container) return;
+
+    if (src) {
+        let img = container.querySelector('img');
+        if (!img) {
+            img = document.createElement('img');
+            img.alt = 'Vista previa del póster';
+            container.appendChild(img);
+        }
+        img.src = src;
+        container.hidden = false;
+    } else {
+        container.innerHTML = '';
+        container.hidden = true;
+    }
+}
+
+function bindPosterPreview(form, previewId) {
+    const fileInput = form?.elements?.namedItem('poster');
+    if (!fileInput) return;
+
+    let activeObjectUrl = null;
+
+    fileInput.addEventListener('change', () => {
+        if (activeObjectUrl) {
+            URL.revokeObjectURL(activeObjectUrl);
+            activeObjectUrl = null;
+        }
+
+        const file = fileInput.files?.[0];
+        if (!file) {
+            setPosterPreview(previewId, '');
+            return;
+        }
+
+        activeObjectUrl = URL.createObjectURL(file);
+        setPosterPreview(previewId, activeObjectUrl);
+    });
+}
+
+window.CineLibreAdminUI = {
+    setPosterPreview,
+    bindPosterPreview
+};
+
+bindPosterPreview(movieForm, 'moviePosterPreview');
 
 // --------------------------------------------------
 // SESIÓN (SUPABASE AUTH)
@@ -99,6 +149,7 @@ function cancelEdit() {
     editingMovieId = null;
 
     movieForm.reset();
+    setPosterPreview('moviePosterPreview', '');
 
     formTitle.textContent = 'Registrar película';
     saveMovieButton.textContent = 'Guardar película';
@@ -222,6 +273,8 @@ function editMovie(movie) {
 
     movieForm.elements.namedItem('sourceUrl').value =
         movie.source_url || '';
+
+    setPosterPreview('moviePosterPreview', movie.poster_path || '');
 
     movieForm.elements.namedItem('poster').value = '';
 
@@ -542,7 +595,12 @@ function renderReports() {
 
                 <div class="report-info">
 
-                    <strong>${escapeHTML(reportTitle(report))}</strong>
+                    <div class="report-header">
+                        <strong>${escapeHTML(reportTitle(report))}</strong>
+                        <span class="report-status-pill status-${escapeHTML(report.status)}">
+                            ${escapeHTML(status)}
+                        </span>
+                    </div>
 
                     <small>
                         ${escapeHTML(reportContentLabel(report))}
@@ -700,8 +758,12 @@ document.querySelectorAll('[data-admin-view]').forEach(button => {
     button.addEventListener('click', () => {
         const view = button.dataset.adminView;
 
-        if (adminCatalogView) {
-            adminCatalogView.hidden = view !== 'catalog';
+        if (adminMoviesView) {
+            adminMoviesView.hidden = view !== 'movies';
+        }
+
+        if (adminSeriesView) {
+            adminSeriesView.hidden = view !== 'series';
         }
 
         if (adminReportsView) {
@@ -709,16 +771,15 @@ document.querySelectorAll('[data-admin-view]').forEach(button => {
         }
 
         document.querySelectorAll('[data-admin-view]').forEach(navButton => {
-            navButton.classList.toggle(
-                'button-primary',
-                navButton === button
-            );
-
-            navButton.classList.toggle(
-                'button-secondary',
-                navButton !== button
-            );
+            const isActive = navButton === button;
+            navButton.classList.toggle('button-primary', isActive);
+            navButton.classList.toggle('button-secondary', !isActive);
+            navButton.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
+
+        if (view === 'series' && typeof loadAdminSeries === 'function') {
+            loadAdminSeries();
+        }
 
         if (view === 'reports') {
             loadReports();

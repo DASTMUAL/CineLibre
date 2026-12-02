@@ -137,26 +137,40 @@
             </div><!-- /admin-heading -->
 
             <!-- NAVEGACIÓN DEL PANEL -->
-            <div class="form-actions admin-view-nav">
+            <div class="form-actions admin-view-nav" role="tablist" aria-label="Secciones del panel">
                 <button
                     class="button button-primary"
                     type="button"
-                    data-admin-view="catalog"
+                    role="tab"
+                    aria-selected="true"
+                    data-admin-view="movies"
                 >
-                    Catálogo
+                    Películas
                 </button>
 
                 <button
                     class="button button-secondary"
                     type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-admin-view="series"
+                >
+                    Series
+                </button>
+
+                <button
+                    class="button button-secondary"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
                     data-admin-view="reports"
                 >
                     Reportes <span id="reportsPendingBadge"></span>
                 </button>
             </div>
 
-            <!-- VISTA DEL CATÁLOGO -->
-            <div id="adminCatalogView">
+            <!-- VISTA DE PELÍCULAS -->
+            <div id="adminMoviesView">
 
             <!-- =====================================
                  ADMINISTRAR PELÍCULAS
@@ -259,6 +273,8 @@
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
                             >
+
+                            <div class="poster-preview" id="moviePosterPreview" hidden></div>
 
                             <small>
                                 Al editar, puedes dejarlo vacío para
@@ -396,34 +412,17 @@
             </div>
 
 
+            </div><!-- /adminMoviesView -->
+
             <!-- =====================================
-                 ADMINISTRAR SERIES
+                 VISTA DE SERIES
             ====================================== -->
 
             <section
-                id="seriesAdmin"
+                id="adminSeriesView"
                 class="series-admin"
+                hidden
             >
-
-                <!-- ENCABEZADO DE SERIES -->
-                <div class="admin-heading">
-
-                    <div>
-                        <p class="eyebrow">
-                            CONTENIDO EPISÓDICO
-                        </p>
-
-                        <h2 class="admin-title">
-                            Administrar series
-                        </h2>
-
-                        <p class="admin-muted">
-                            Registra, edita y administra series,
-                            temporadas y episodios.
-                        </p>
-                    </div>
-
-                </div>
 
 
                 <!-- FORMULARIO + LISTA DE SERIES -->
@@ -517,6 +516,7 @@
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
                                     >
+                                    <div class="poster-preview" id="seriesPosterPreview" hidden></div>
                                 </label>
 
                                 <!-- FUENTE -->
@@ -812,12 +812,6 @@
 
             </section><!-- /seriesAdmin -->
 
-            </div><!-- /adminCatalogView -->
-
-                <!-- =====================================
-                    REPORTES DE USUARIOS
-                ====================================== -->
-
                 <section
                     id="adminReportsView"
                     class="admin-panel"
@@ -827,10 +821,6 @@
                     <div class="library-title">
 
                         <div>
-                            <p class="eyebrow">
-                                ATENCIÓN AL CATÁLOGO
-                            </p>
-
                             <h2>
                                 Reportes de usuarios
                             </h2>
