@@ -26,29 +26,8 @@ let cachedAdminSeries = [];
 
 
 // ==================================================
-// API
+// CREAR / EDITAR SERIE
 // ==================================================
-
-async function seriesApi(url, options = {}) {
-    const response = await fetch(url, {
-        credentials: 'same-origin',
-        ...options
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(data.error || 'Ocurrió un error.');
-    }
-
-    return data;
-}
-
-
-// ==================================================
-// CREAR SERIE
-// ==================================================
-
 
 seriesForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -62,21 +41,68 @@ seriesForm.addEventListener('submit', async event => {
     seriesMessage.className = 'form-message';
 
     try {
-        const url = editingSeriesId
-            ? `/api/admin/series/${encodeURIComponent(editingSeriesId)}`
-            : '/api/admin/series';
+        const sb = window.CineLibreSupabase.getClient();
+        const posterFile = formData.get('poster');
+        const yearRaw = String(formData.get('year') || '').trim();
 
-        const result = await seriesApi(url, {
-            method: editingSeriesId ? 'PUT' : 'POST',
-            body: formData
-        });
+        const payload = {
+            title: String(formData.get('title') || '').trim(),
+            year: yearRaw ? Number(yearRaw) : null,
+            director: String(formData.get('director') || '').trim() || null,
+            genre: String(formData.get('genre') || '').trim() || null,
+            description: String(formData.get('description') || '').trim() || null,
+            playback_type: 'external',
+            playback_url: null,
+            source_name: String(formData.get('sourceName') || '').trim() || null,
+            source_url: String(formData.get('sourceUrl') || '').trim() || null,
+            content_type: 'series',
+            published: true
+        };
 
-        const savedId = editingSeriesId || result.id;
+        let oldPosterToDelete = null;
+
+        if (posterFile && posterFile.size > 0) {
+            const uploaded = await window.CineLibreSupabase.uploadPosterFile(posterFile);
+            payload.poster_path = uploaded.publicUrl;
+
+            if (editingSeriesId) {
+                const { data: existing } = await sb
+                    .from('movies')
+                    .select('poster_path')
+                    .eq('id', editingSeriesId)
+                    .maybeSingle();
+                oldPosterToDelete = existing?.poster_path || null;
+            }
+        }
+
+        let savedId = editingSeriesId;
+        const isCreate = !editingSeriesId;
+
+        if (isCreate) {
+            const { data, error } = await sb
+                .from('movies')
+                .insert(payload)
+                .select('id')
+                .single();
+            if (error) throw new Error(error.message || 'No se pudo crear la serie.');
+            savedId = data?.id;
+        } else {
+            const { error } = await sb
+                .from('movies')
+                .update(payload)
+                .eq('id', editingSeriesId);
+            if (error) throw new Error(error.message || 'No se pudo actualizar la serie.');
+
+            if (oldPosterToDelete) {
+                await window.CineLibreSupabase.deletePosterByUrl(oldPosterToDelete);
+            }
+        }
 
         cancelSeriesEdit();
 
-        seriesMessage.textContent =
-            result.message || 'Serie guardada correctamente.';
+        seriesMessage.textContent = isCreate
+            ? 'Serie creada correctamente.'
+            : 'Serie actualizada correctamente.';
 
         seriesMessage.className = 'form-message success';
 
@@ -115,12 +141,18 @@ async function loadAdminSeries() {
     }
 
     try {
-        const movies = await seriesApi('/api/admin/movies');
+        const sb = window.CineLibreSupabase.getClient();
+        const { data, error } = await sb
+            .from('movies')
+            .select('*')
+            .eq('content_type', 'series')
+            .order('created_at', { ascending: false });
 
-        cachedAdminSeries = movies.filter(item =>
-            item.content_type === 'series' ||
-            item.contentType === 'series'
-        );
+        if (error) {
+            throw new Error(error.message || 'No se pudieron cargar las series.');
+        }
+
+        cachedAdminSeries = data || [];
 
         renderAdminSeries();
 
@@ -298,15 +330,25 @@ if (adminSeriesList) {
             deleteButton.textContent = 'Eliminando...';
 
             try {
-                const result = await seriesApi(
-                    `/api/admin/series/${encodeURIComponent(seriesId)}`,
-                    {
-                        method: 'DELETE'
-                    }
-                );
+                const sb = window.CineLibreSupabase.getClient();
+                const { data: existing } = await sb
+                    .from('movies')
+                    .select('poster_path')
+                    .eq('id', seriesId)
+                    .maybeSingle();
 
-                seriesManageMessage.textContent =
-                    result.message || 'Serie eliminada correctamente.';
+                const { error } = await sb
+                    .from('movies')
+                    .delete()
+                    .eq('id', seriesId);
+
+                if (error) throw new Error(error.message || 'No se pudo eliminar la serie.');
+
+                if (existing?.poster_path) {
+                    await window.CineLibreSupabase.deletePosterByUrl(existing.poster_path);
+                }
+
+                seriesManageMessage.textContent = 'Serie eliminada correctamente.';
 
                 seriesManageMessage.className =
                     'form-message success';
@@ -360,9 +402,18 @@ async function loadAdminSeasons(seriesId) {
     `;
 
     try {
-        const seasons = await seriesApi(
-            `/api/movies/${encodeURIComponent(seriesId)}/seasons`
-        );
+        const sb = window.CineLibreSupabase.getClient();
+        const { data, error } = await sb
+            .from('seasons')
+            .select('id, series_id, season_number, title, created_at')
+            .eq('series_id', seriesId)
+            .order('season_number', { ascending: true });
+
+        if (error) {
+            throw new Error(error.message || 'No se pudieron cargar las temporadas.');
+        }
+
+        const seasons = (data || []).map(window.CineLibreSupabase.mapSeasonRow);
 
         if (!Array.isArray(seasons) || seasons.length === 0) {
             seasonSelect.innerHTML = `
@@ -444,24 +495,25 @@ seasonForm.addEventListener('submit', async event => {
     seriesManageMessage.className = 'form-message';
 
     try {
-        const result = await seriesApi(
-            `/api/admin/series/${encodeURIComponent(seriesId)}/seasons`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    seasonNumber,
-                    title
-                })
+        const sb = window.CineLibreSupabase.getClient();
+        const { error } = await sb
+            .from('seasons')
+            .insert({
+                series_id: seriesId,
+                season_number: seasonNumber,
+                title: title || null
+            });
+
+        if (error) {
+            if (error.code === '23505') {
+                throw new Error('Esa temporada ya existe para esta serie.');
             }
-        );
+            throw new Error(error.message || 'No se pudo crear la temporada.');
+        }
 
         seasonForm.reset();
 
-        seriesManageMessage.textContent =
-            result.message || 'Temporada creada correctamente.';
+        seriesManageMessage.textContent = 'Temporada creada correctamente.';
 
         seriesManageMessage.className = 'form-message success';
 
@@ -505,31 +557,47 @@ episodeForm.addEventListener('submit', async event => {
     episodeMessage.className = 'form-message';
 
     try {
-        const url = editingEpisodeId
-    ? `/api/admin/episodes/${encodeURIComponent(editingEpisodeId)}`
-    : `/api/admin/seasons/${encodeURIComponent(seasonId)}/episodes`;
+        const sb = window.CineLibreSupabase.getClient();
+        const episodePayload = {
+            episode_number: episodeData.episodeNumber,
+            title: episodeData.title,
+            description: episodeData.description || null,
+            playback_type: episodeData.playbackType || 'external',
+            playback_url: episodeData.playbackUrl,
+            source_name: episodeData.sourceName || null,
+            source_url: episodeData.sourceUrl || null
+        };
 
-        const result = await seriesApi(url, {
-            method: editingEpisodeId ? 'PUT' : 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(episodeData)
-        });
+        if (editingEpisodeId) {
+            const { error } = await sb
+                .from('episodes')
+                .update(episodePayload)
+                .eq('id', editingEpisodeId);
+            if (error) {
+                if (error.code === '23505') {
+                    throw new Error('Ese número de episodio ya existe en la temporada.');
+                }
+                throw new Error(error.message || 'No se pudo actualizar el episodio.');
+            }
+        } else {
+            const { error } = await sb
+                .from('episodes')
+                .insert({
+                    season_id: Number(seasonId),
+                    ...episodePayload
+                });
+            if (error) {
+                if (error.code === '23505') {
+                    throw new Error('Ese número de episodio ya existe en la temporada.');
+                }
+                throw new Error(error.message || 'No se pudo crear el episodio.');
+            }
+        }
 
         cancelEpisodeEdit();
-
-        episodeMessage.textContent =
-            result.message || 'Episodio guardado correctamente.';
-
-        episodeMessage.className = 'form-message success';
-
-        await loadAdminEpisodes(seasonId);
-
         episodeForm.reset();
 
-        episodeMessage.textContent =
-            result.message || 'Episodio guardado correctamente.';
+        episodeMessage.textContent = 'Episodio guardado correctamente.';
 
         episodeMessage.className = 'form-message success';
 
@@ -547,15 +615,28 @@ episodeForm.addEventListener('submit', async event => {
 // ==================================================
 
 
+async function fetchAdminEpisodes(seasonId) {
+    const sb = window.CineLibreSupabase.getClient();
+    const { data, error } = await sb
+        .from('episodes')
+        .select('id, season_id, episode_number, title, description, playback_type, playback_url, source_name, source_url, created_at')
+        .eq('season_id', Number(seasonId))
+        .order('episode_number', { ascending: true });
+
+    if (error) {
+        throw new Error(error.message || 'No se pudieron cargar los episodios.');
+    }
+
+    return (data || []).map(window.CineLibreSupabase.mapEpisodeRow);
+}
+
 async function loadAdminEpisodes(seasonId) {
     adminEpisodes.innerHTML = `
         <p class="empty-admin">Cargando episodios...</p>
     `;
 
     try {
-        const episodes = await seriesApi(
-            `/api/seasons/${encodeURIComponent(seasonId)}/episodes`
-        );
+        const episodes = await fetchAdminEpisodes(seasonId);
 
         if (!Array.isArray(episodes) || episodes.length === 0) {
             adminEpisodes.innerHTML = `
@@ -625,9 +706,7 @@ adminEpisodes.addEventListener('click', async event => {
 
     if (action === 'edit-episode') {
         try {
-            const episodes = await seriesApi(
-                `/api/seasons/${encodeURIComponent(seasonId)}/episodes`
-            );
+            const episodes = await fetchAdminEpisodes(seasonId);
 
             const episode = episodes.find(
                 item => String(item.id) === String(episodeId)
@@ -685,10 +764,13 @@ adminEpisodes.addEventListener('click', async event => {
         if (!confirm('¿Eliminar este episodio?')) return;
 
         try {
-            await seriesApi(
-                `/api/admin/episodes/${encodeURIComponent(episodeId)}`,
-                { method: 'DELETE' }
-            );
+            const sb = window.CineLibreSupabase.getClient();
+            const { error } = await sb
+                .from('episodes')
+                .delete()
+                .eq('id', episodeId);
+
+            if (error) throw new Error(error.message || 'No se pudo eliminar el episodio.');
 
             await loadAdminEpisodes(seasonId);
 
@@ -863,10 +945,17 @@ if (adminSeriesList) {
             }
 
             try {
-                await seriesApi(
-                    `/api/admin/series/${encodeURIComponent(seriesId)}`,
-                    { method: 'DELETE' }
-                );
+                const sb = window.CineLibreSupabase.getClient();
+                const { error } = await sb
+                    .from('movies')
+                    .delete()
+                    .eq('id', seriesId);
+
+                if (error) throw new Error(error.message || 'No se pudo eliminar la serie.');
+
+                if (series?.poster_path) {
+                    await window.CineLibreSupabase.deletePosterByUrl(series.poster_path);
+                }
 
                 await loadAdminSeries();
                 hideSeriesManagement();
@@ -893,9 +982,9 @@ if (adminSeriesList) {
 
 async function initSeriesAdmin() {
     try {
-        const session = await seriesApi('/api/session');
+        const authenticated = await window.CineLibreSupabase.isAdminSession();
 
-        if (session.authenticated) {
+        if (authenticated) {
             await loadAdminSeries();
         }
     } catch (error) {

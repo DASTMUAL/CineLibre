@@ -135,9 +135,17 @@
         await client.storage.from(POSTERS_BUCKET).remove([objectPath]);
     }
 
+    async function isAdminSession() {
+        if (!client) return false;
+        const { data, error } = await client.auth.getSession();
+        if (error || !data?.session?.user) return false;
+        return data.session.user.app_metadata?.role === 'admin';
+    }
+
     window.CineLibreSupabase = {
         isConfigured,
         getClient,
+        isAdminSession,
         mapMovieRow,
         mapSeasonRow,
         mapEpisodeRow,

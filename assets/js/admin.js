@@ -23,26 +23,7 @@ let editingMovieId = null;
 let reportsCache = [];
 
 // --------------------------------------------------
-// API
-// --------------------------------------------------
-
-async function api(url, options = {}) {
-    const response = await fetch(url, {
-        credentials: 'same-origin',
-        ...options
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-        throw new Error(data.error || 'Ocurrió un error.');
-    }
-
-    return data;
-}
-
-// --------------------------------------------------
-// SESIÓN
+// SESIÓN (SUPABASE AUTH)
 // --------------------------------------------------
 
 function showDashboard(authenticated) {
@@ -57,8 +38,8 @@ function showDashboard(authenticated) {
 
 async function checkSession() {
     try {
-        const session = await api('/api/session');
-        showDashboard(session.authenticated);
+        const authenticated = await window.CineLibreSupabase.isAdminSession();
+        showDashboard(authenticated);
     } catch {
         showDashboard(false);
     }
@@ -71,15 +52,24 @@ loginForm.addEventListener('submit', async (e) => {
     loginError.className = 'form-message';
 
     try {
-        await api('/api/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(
-                Object.fromEntries(new FormData(loginForm))
-            )
+        const sb = window.CineLibreSupabase.getClient();
+        const formData = new FormData(loginForm);
+        const email = String(formData.get('email') || '').trim();
+        const password = String(formData.get('password') || '');
+
+        const { data, error } = await sb.auth.signInWithPassword({
+            email,
+            password
         });
+
+        if (error) {
+            throw new Error(error.message || 'Credenciales inválidas.');
+        }
+
+        if (data?.user?.app_metadata?.role !== 'admin') {
+            await sb.auth.signOut();
+            throw new Error('Esta cuenta no tiene permisos de administrador.');
+        }
 
         loginForm.reset();
         showDashboard(true);
@@ -92,9 +82,9 @@ loginForm.addEventListener('submit', async (e) => {
 
 document.getElementById('logoutButton').addEventListener('click', async () => {
     try {
-        await api('/api/logout', {
-            method: 'POST'
-        });
+        if (window.CineLibreSupabase?.isConfigured()) {
+            await window.CineLibreSupabase.getClient().auth.signOut();
+        }
     } finally {
         cancelEdit();
         showDashboard(false);
@@ -131,29 +121,63 @@ movieForm.addEventListener('submit', async (e) => {
     saveMessage.className = 'form-message';
 
     try {
+        const sb = window.CineLibreSupabase.getClient();
         const form = new FormData(movieForm);
+        const posterFile = form.get('poster');
+        const yearRaw = String(form.get('year') || '').trim();
 
-        form.delete('rightsStatus');
-        form.delete('rightsEvidence');
-        form.delete('published');
+        const payload = {
+            title: String(form.get('title') || '').trim(),
+            year: yearRaw ? Number(yearRaw) : null,
+            director: String(form.get('director') || '').trim() || null,
+            genre: String(form.get('genre') || '').trim() || null,
+            description: String(form.get('description') || '').trim() || null,
+            playback_type: String(form.get('playbackType') || 'external'),
+            playback_url: String(form.get('playbackUrl') || '').trim() || null,
+            source_name: String(form.get('sourceName') || '').trim() || null,
+            source_url: String(form.get('sourceUrl') || '').trim() || null,
+            content_type: 'movie',
+            published: true
+        };
 
-        const url = editingMovieId
-            ? `/api/admin/movies/${editingMovieId}`
-            : '/api/admin/movies';
+        let oldPosterToDelete = null;
 
-        const method = editingMovieId ? 'PUT' : 'POST';
+        if (posterFile && posterFile.size > 0) {
+            const uploaded = await window.CineLibreSupabase.uploadPosterFile(posterFile);
+            payload.poster_path = uploaded.publicUrl;
 
-        const result = await api(url, {
-            method,
-            body: form
-        });
+            if (editingMovieId) {
+                const { data: existing } = await sb
+                    .from('movies')
+                    .select('poster_path')
+                    .eq('id', editingMovieId)
+                    .maybeSingle();
+                oldPosterToDelete = existing?.poster_path || null;
+            }
+        }
+
+        const isCreate = !editingMovieId;
+
+        if (isCreate) {
+            const { error } = await sb.from('movies').insert(payload);
+            if (error) throw new Error(error.message || 'No se pudo registrar la película.');
+        } else {
+            const { error } = await sb
+                .from('movies')
+                .update(payload)
+                .eq('id', editingMovieId);
+            if (error) throw new Error(error.message || 'No se pudo actualizar la película.');
+
+            if (oldPosterToDelete) {
+                await window.CineLibreSupabase.deletePosterByUrl(oldPosterToDelete);
+            }
+        }
 
         cancelEdit();
 
-        saveMessage.textContent = result.message ||
-            (method === 'POST'
-                ? 'Película registrada correctamente.'
-                : 'Película actualizada correctamente.');
+        saveMessage.textContent = isCreate
+            ? 'Película registrada correctamente.'
+            : 'Película actualizada correctamente.';
 
         saveMessage.className = 'form-message success';
 
@@ -223,9 +247,18 @@ async function loadMovies() {
         '<p class="empty-admin">Cargando...</p>';
 
     try {
-        const movies = (await api('/api/admin/movies')).filter(movie =>
-            (movie.content_type || movie.contentType || 'movie') !== 'series'
-        );
+        const sb = window.CineLibreSupabase.getClient();
+        const { data, error } = await sb
+            .from('movies')
+            .select('*')
+            .eq('content_type', 'movie')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            throw new Error(error.message || 'No se pudieron cargar las películas.');
+        }
+
+        const movies = data || [];
 
         if (!movies.length) {
             adminMovies.innerHTML =
@@ -277,12 +310,16 @@ adminMovies.addEventListener('click', async (e) => {
     const deleteButton = e.target.closest('[data-delete]');
 
     try {
-        if (editButton) {
-            const movies = await api('/api/admin/movies');
+        const sb = window.CineLibreSupabase.getClient();
 
-            const movie = movies.find(item =>
-                String(item.id) === editButton.dataset.edit
-            );
+        if (editButton) {
+            const { data: movie, error } = await sb
+                .from('movies')
+                .select('*')
+                .eq('id', editButton.dataset.edit)
+                .maybeSingle();
+
+            if (error) throw new Error(error.message || 'No se pudo cargar la película.');
 
             if (movie) {
                 editMovie(movie);
@@ -298,16 +335,27 @@ adminMovies.addEventListener('click', async (e) => {
 
             if (!confirmed) return;
 
-            await api(
-                `/api/admin/movies/${deleteButton.dataset.delete}`,
-                {
-                    method: 'DELETE'
-                }
-            );
+            const movieId = deleteButton.dataset.delete;
+            const { data: existing } = await sb
+                .from('movies')
+                .select('poster_path')
+                .eq('id', movieId)
+                .maybeSingle();
+
+            const { error } = await sb
+                .from('movies')
+                .delete()
+                .eq('id', movieId);
+
+            if (error) throw new Error(error.message || 'No se pudo eliminar la película.');
+
+            if (existing?.poster_path) {
+                await window.CineLibreSupabase.deletePosterByUrl(existing.poster_path);
+            }
 
             if (
                 editingMovieId !== null &&
-                String(editingMovieId) === deleteButton.dataset.delete
+                String(editingMovieId) === movieId
             ) {
                 cancelEdit();
             }
@@ -554,7 +602,7 @@ function renderReports() {
 }
 
 // --------------------------------------------------
-// CONSULTAR REPORTES EN MYSQL
+// CONSULTAR REPORTES EN SUPABASE
 // --------------------------------------------------
 
 async function loadReports() {
@@ -564,11 +612,70 @@ async function loadReports() {
         '<p class="empty-admin">Cargando reportes...</p>';
 
     try {
-        const reports = await api('/api/admin/reports');
+        const sb = window.CineLibreSupabase.getClient();
+        const { data: reports, error } = await sb
+            .from('reports')
+            .select('id, content_type, content_id, series_id, season_id, problem_type, description, status, created_at')
+            .order('created_at', { ascending: false });
 
-        reportsCache = Array.isArray(reports)
-            ? reports
-            : [];
+        if (error) {
+            throw new Error(error.message || 'No se pudieron cargar los reportes.');
+        }
+
+        const rawReports = Array.isArray(reports) ? reports : [];
+
+        const movieIds = [...new Set(
+            rawReports
+                .flatMap(r => [r.content_type === 'movie' ? r.content_id : null, r.series_id])
+                .filter(Boolean)
+        )];
+        const episodeIds = [...new Set(
+            rawReports
+                .filter(r => r.content_type === 'episode' && r.content_id)
+                .map(r => r.content_id)
+        )];
+        const seasonIds = [...new Set(
+            rawReports.map(r => r.season_id).filter(Boolean)
+        )];
+
+        const [moviesRes, episodesRes, seasonsRes] = await Promise.all([
+            movieIds.length
+                ? sb.from('movies').select('id, title').in('id', movieIds)
+                : { data: [] },
+            episodeIds.length
+                ? sb.from('episodes').select('id, title, episode_number').in('id', episodeIds)
+                : { data: [] },
+            seasonIds.length
+                ? sb.from('seasons').select('id, season_number').in('id', seasonIds)
+                : { data: [] }
+        ]);
+
+        const movieTitleById = new Map((moviesRes.data || []).map(m => [String(m.id), m.title]));
+        const episodeById = new Map((episodesRes.data || []).map(e => [String(e.id), e]));
+        const seasonById = new Map((seasonsRes.data || []).map(s => [String(s.id), s]));
+
+        const statusOrder = { pending: 0, reviewing: 1, resolved: 2 };
+
+        reportsCache = rawReports
+            .map(r => {
+                const ep = episodeById.get(String(r.content_id));
+                const season = seasonById.get(String(r.season_id));
+                return {
+                    ...r,
+                    content_title: r.content_type === 'movie'
+                        ? movieTitleById.get(String(r.content_id)) || null
+                        : ep?.title || null,
+                    series_title: movieTitleById.get(String(r.series_id)) || null,
+                    season_number: season?.season_number ?? null,
+                    episode_number: ep?.episode_number ?? null
+                };
+            })
+            .sort((a, b) => {
+                const sa = statusOrder[a.status] ?? 99;
+                const sbOrder = statusOrder[b.status] ?? 99;
+                if (sa !== sbOrder) return sa - sbOrder;
+                return new Date(b.created_at) - new Date(a.created_at);
+            });
 
         renderReports();
 
@@ -646,18 +753,15 @@ adminReports?.addEventListener('change', async event => {
     select.disabled = true;
 
     try {
-        const result = await api(
-            `/api/admin/reports/${encodeURIComponent(reportId)}/status`,
-            {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    status: newStatus
-                })
-            }
-        );
+        const sb = window.CineLibreSupabase.getClient();
+        const { error } = await sb
+            .from('reports')
+            .update({ status: newStatus })
+            .eq('id', Number(reportId));
+
+        if (error) {
+            throw new Error(error.message || 'No se pudo actualizar el reporte.');
+        }
 
         const report = reportsCache.find(item =>
             String(item.id) === String(reportId)
