@@ -325,6 +325,21 @@ async function openMovieDetails(movie) {
 }
 
 
+async function fetchSeasonEpisodes(seasonId) {
+    const sb = window.CineLibreSupabase.getClient();
+    const { data, error } = await sb
+        .from('episodes')
+        .select('id, season_id, episode_number, title, description, playback_type, playback_url, source_name, source_url, created_at')
+        .eq('season_id', Number(seasonId))
+        .order('episode_number', { ascending: true });
+
+    if (error) {
+        throw new Error(error.message || "No se pudieron cargar los episodios.");
+    }
+
+    return (data || []).map(window.CineLibreSupabase.mapEpisodeRow);
+}
+
 async function loadSeasons(seriesId) {
     const container = document.getElementById("seriesContent");
     const playerContainer = document.getElementById("moviePlayer");
@@ -339,15 +354,18 @@ async function loadSeasons(seriesId) {
     }
 
     try {
-        const response = await fetch(
-            `/api/movies/${encodeURIComponent(seriesId)}/seasons`
-        );
+        const sb = window.CineLibreSupabase.getClient();
+        const { data, error } = await sb
+            .from('seasons')
+            .select('id, series_id, season_number, title, created_at')
+            .eq('series_id', seriesId)
+            .order('season_number', { ascending: true });
 
-        if (!response.ok) {
-            throw new Error("No se pudieron cargar las temporadas.");
+        if (error) {
+            throw new Error(error.message || "No se pudieron cargar las temporadas.");
         }
 
-        const seasons = await response.json();
+        const seasons = (data || []).map(window.CineLibreSupabase.mapSeasonRow);
 
         if (!Array.isArray(seasons) || seasons.length === 0) {
             container.innerHTML = `
@@ -418,15 +436,7 @@ async function loadSeasons(seriesId) {
             if (!seasonId || !episodeId) return;
 
             try {
-                const response = await fetch(
-                    `/api/seasons/${encodeURIComponent(seasonId)}/episodes`
-                );
-
-                if (!response.ok) {
-                    throw new Error("No se pudieron cargar los episodios.");
-                }
-
-                const episodes = await response.json();
+                const episodes = await fetchSeasonEpisodes(seasonId);
 
                 const episode = episodes.find(
                     item => String(item.id) === String(episodeId)
@@ -479,15 +489,7 @@ async function loadEpisodes(seasonId) {
     playerContainer.innerHTML = "";
 
     try {
-        const response = await fetch(
-            `/api/seasons/${encodeURIComponent(seasonId)}/episodes`
-        );
-
-        if (!response.ok) {
-            throw new Error("No se pudieron cargar los episodios.");
-        }
-
-        const episodes = await response.json();
+        const episodes = await fetchSeasonEpisodes(seasonId);
 
         if (!Array.isArray(episodes) || episodes.length === 0) {
             episodeDropdown.innerHTML = `
@@ -692,30 +694,23 @@ if (movieDialog) {
         button.textContent = 'Enviando reporte...';
 
         try {
-            const response = await fetch('/api/reports', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    contentType: currentReportContent.contentType,
-                    contentId: currentReportContent.contentId,
-                    seriesId: currentReportContent.seriesId || null,
-                    seasonId: currentReportContent.seasonId || null,
-                    problemType,
-                    description
-                })
-            });
+            const sb = window.CineLibreSupabase.getClient();
+            const { error } = await sb
+                .from('reports')
+                .insert({
+                    content_type: currentReportContent.contentType,
+                    content_id: currentReportContent.contentId,
+                    series_id: currentReportContent.seriesId || null,
+                    season_id: currentReportContent.seasonId ? Number(currentReportContent.seasonId) : null,
+                    problem_type: problemType,
+                    description: description.trim()
+                });
 
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    result.error || 'No se pudo enviar el reporte.'
-                );
+            if (error) {
+                throw new Error(error.message || 'No se pudo enviar el reporte.');
             }
 
-            alert(result.message);
+            alert('Reporte enviado. Gracias por avisarnos.');
 
             button.textContent = '✓ Reporte enviado';
 

@@ -23,8 +23,8 @@ Branch: `feat/static-supabase-migration` | Delivery strategy: `ask-on-risk` (for
 
 - [x] **T1** (`S2`, route: `inline`, status: `done`): Author `supabase/schema.sql` with tables, constraints, indexes, RLS policies, and `posters` storage policies.
 - [x] **T2** (`S3, S4`, route: `inline`, status: `done`): Add Supabase client/config modules (`assets/js/supabase-config.js`, `assets/js/supabase-client.js`) and wire `@supabase/supabase-js` in `index.html` and `admin.html`.
-- [ ] **T3** (`S3`, route: `inline`, status: `in_progress`): Migrate public catalog and player (`assets/js/app.js`, `assets/js/player.js`) to Supabase queries.
-- [ ] **T4** (`S4`, route: `inline`, status: `pending`): Migrate admin panel (`admin.html`, `assets/js/admin.js`, `assets/js/admin-series.js`) to Supabase Auth, DB, and Storage.
+- [x] **T3** (`S3`, route: `inline`, status: `done`): Migrate public catalog and player (`assets/js/app.js`, `assets/js/player.js`) to Supabase queries.
+- [ ] **T4** (`S4`, route: `inline`, status: `in_progress`): Migrate admin panel (`admin.html`, `assets/js/admin.js`, `assets/js/admin-series.js`) to Supabase Auth, DB, and Storage.
 - [ ] **T5** (`S5`, route: `inline`, status: `pending`): Add static hosting config (`_redirects`, `netlify.toml`) and update `README.md`.
 - [ ] **T6** (`S1-S5`, route: `inline`, status: `pending`): Apply schema to target Supabase project (upon user authorization) and run end-to-end verification + `get_advisors`.
 

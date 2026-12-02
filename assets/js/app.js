@@ -296,25 +296,35 @@ document.getElementById('menuButton').addEventListener('click', () => {
 
 async function loadMovies() {
     try {
-        const response = await fetch('/api/movies');
-
-        if (!response.ok) {
-            throw new Error('No se pudo cargar el catálogo.');
+        if (!window.CineLibreSupabase?.isConfigured()) {
+            return;
         }
 
-        const movies = await response.json();
+        const sb = window.CineLibreSupabase.getClient();
+        const { data, error } = await sb
+            .from('movies')
+            .select('id, title, year, director, genre, description, poster_path, playback_type, playback_url, source_name, source_url, content_type, rights_status, rights_evidence, rights_checked_at, published, created_at')
+            .eq('published', true)
+            .order('created_at', { ascending: false });
 
-        if (Array.isArray(movies)) {
-            MOVIES = movies.map(movie => ({
-                ...movie,
-                symbol: (movie.title || 'C').charAt(0).toUpperCase()
-            }));
+        if (error) {
+            throw new Error(error.message || 'No se pudo cargar el catálogo.');
+        }
+
+        if (Array.isArray(data)) {
+            MOVIES = data.map(row => {
+                const movie = window.CineLibreSupabase.mapMovieRow(row);
+                return {
+                    ...movie,
+                    symbol: (movie.title || 'C').charAt(0).toUpperCase()
+                };
+            });
 
             renderMovies();
         }
     } catch (error) {
         console.error('Error cargando catálogo:', error);
-        // Si falla la API, se conserva el catálogo de demostración.
+        // Si falla Supabase, se conserva el catálogo de demostración.
     }
 }
 
