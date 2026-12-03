@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const express = require('express');
 const session = require('express-session');
-const mysql = require('mysql2/promise');
+const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const helmet = require('helmet');
@@ -24,26 +24,118 @@ if (!process.env.SESSION_SECRET) {
 }
 
 // ==================================================
-// CONEXIÓN MYSQL
+// CONEXIÓN SUPABASE (POSTGRESQL)
 // ==================================================
 
-const pool = mysql.createPool({
-    host: process.env.MYSQL_HOST || 'localhost',
-    port: Number(process.env.MYSQL_PORT || 3306),
-    user: process.env.MYSQL_USER,
-    password: process.env.MYSQL_PASSWORD,
-    database: process.env.MYSQL_DATABASE || 'cinelibre',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-    charset: 'utf8mb4'
+if (!process.env.PGHOST || !process.env.PGUSER || !process.env.PGPASSWORD) {
+    console.error('Configura PGHOST, PGUSER y PGPASSWORD en .env.');
+    process.exit(1);
+}
+
+const pgPool = new Pool({
+    host: process.env.PGHOST,
+    port: Number(process.env.PGPORT || 5432),
+    database: process.env.PGDATABASE || 'postgres',
+    user: process.env.PGUSER,
+    password: process.env.PGPASSWORD,
+    ssl: { rejectUnauthorized: false },
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 15000
 });
 
+// Adaptador para conservar la estructura de respuestas
+// que ya utiliza el servidor original de CineLibre.
+function toPostgresParams(sql) {
+    let index = 0;
+    return sql.replace(/\?/g, () => `$${++index}`);
+}
+
+function normalizePgError(error) {
+    if (error && error.code === '23505') {
+        error.code = 'ER_DUP_ENTRY';
+    }
+
+    return error;
+}
+
+function createDbAdapter(client) {
+    return {
+        async execute(sql, params = []) {
+            try {
+                let query = sql;
+
+                // Devolver el ID generado al crear una temporada.
+                if (
+                    /^\s*INSERT\s+INTO\s+seasons\b/i.test(query) &&
+                    !/\bRETURNING\b/i.test(query)
+                ) {
+                    query = query.replace(/;?\s*$/, ' RETURNING id');
+                }
+
+                const result = await client.query(
+                    toPostgresParams(query),
+                    params
+                );
+
+                const command = result.command;
+
+                if (
+                    command === 'SELECT' ||
+                    command === 'SHOW' ||
+                    command === 'WITH'
+                ) {
+                    return [result.rows];
+                }
+
+                return [{
+                    affectedRows: result.rowCount || 0,
+                    insertId: result.rows?.[0]?.id ?? null,
+                    rows: result.rows
+                }];
+
+            } catch (error) {
+                throw normalizePgError(error);
+            }
+        },
+
+        async query(sql, params = []) {
+            try {
+                return await client.query(
+                    toPostgresParams(sql),
+                    params
+                );
+            } catch (error) {
+                throw normalizePgError(error);
+            }
+        }
+    };
+}
+
+const pool = {
+    ...createDbAdapter(pgPool),
+
+    async getConnection() {
+        const client = await pgPool.connect();
+        const adapter = createDbAdapter(client);
+
+        return {
+            ...adapter,
+            beginTransaction: () => client.query('BEGIN'),
+            commit: () => client.query('COMMIT'),
+            rollback: () => client.query('ROLLBACK'),
+            release: () => client.release()
+        };
+    },
+
+    end: () => pgPool.end()
+};
+
 // ==================================================
-// ALMACÉN DE SESIONES MYSQL
+// ALMACÉN DE SESIONES POSTGRESQL
 // ==================================================
 
-class MySQLSessionStore extends session.Store {
+class PostgreSQLSessionStore extends session.Store {
     constructor(connectionPool) {
         super();
         this.pool = connectionPool;
@@ -74,6 +166,7 @@ class MySQLSessionStore extends session.Store {
                 : row.sess;
 
             callback(null, data);
+
         }).catch(callback);
     }
 
@@ -85,9 +178,9 @@ class MySQLSessionStore extends session.Store {
         this.pool.execute(
             `INSERT INTO sessions (sid, sess, expires_at)
              VALUES (?, ?, ?)
-             ON DUPLICATE KEY UPDATE
-                sess = VALUES(sess),
-                expires_at = VALUES(expires_at)`,
+             ON CONFLICT (sid) DO UPDATE SET
+                sess = EXCLUDED.sess,
+                expires_at = EXCLUDED.expires_at`,
             [sid, JSON.stringify(sess), expires]
         ).then(() => callback(null)).catch(callback);
     }
@@ -124,7 +217,7 @@ app.use(express.json({
 }));
 
 app.use(session({
-    store: new MySQLSessionStore(pool),
+    store: new PostgreSQLSessionStore(pool),
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
@@ -190,9 +283,14 @@ app.get('/api/admin/reports', requireAdmin, async (req, res, next) => {
              LEFT JOIN movies series
                 ON series.id = r.series_id
              LEFT JOIN seasons
-                ON seasons.id = r.season_id
+                ON seasons.id::text = r.season_id
              ORDER BY
-                FIELD(r.status, 'pending', 'reviewing', 'resolved'),
+                CASE r.status
+                    WHEN 'pending' THEN 1
+                    WHEN 'reviewing' THEN 2
+                    WHEN 'resolved' THEN 3
+                    ELSE 4
+                END,
                 r.created_at DESC`
         );
 
@@ -392,6 +490,7 @@ app.post('/api/login', async (req, res, next) => {
                 });
             });
         });
+
     } catch (error) {
         next(error);
     }
@@ -442,6 +541,7 @@ app.get('/api/movies', async (req, res, next) => {
         );
 
         res.json(rows);
+
     } catch (error) {
         next(error);
     }
@@ -532,7 +632,7 @@ app.post('/api/reports', async (req, res, next) => {
                 });
             }
 
-            // Se obtienen directamente de MySQL.
+            // Se obtienen directamente de PostgreSQL.
             // No confiamos en los IDs enviados por el navegador.
 
             seasonId = episodes[0].season_id;
@@ -572,7 +672,6 @@ app.post('/api/reports', async (req, res, next) => {
         next(error);
     }
 });
-
 // ==================================================
 // SERIES, TEMPORADAS Y EPISODIOS
 // ==================================================
@@ -595,7 +694,7 @@ app.post('/api/admin/series', requireAdmin, upload.single('poster'), async (req,
         const values = getMovieValues({
             ...b,
             contentType: 'series'
-            }, poster);
+        }, poster);
 
         const id = crypto.randomUUID();
 
@@ -631,6 +730,7 @@ app.post('/api/admin/series', requireAdmin, upload.single('poster'), async (req,
             id,
             message: 'Serie creada correctamente.'
         });
+
     } catch (error) {
         next(error);
     }
@@ -653,6 +753,7 @@ app.get('/api/movies/:seriesId/seasons', async (req, res, next) => {
         );
 
         res.json(rows);
+
     } catch (error) {
         next(error);
     }
@@ -695,6 +796,7 @@ app.post('/api/admin/series/:seriesId/seasons', requireAdmin, async (req, res, n
             id: result.insertId,
             message: 'Temporada creada correctamente.'
         });
+
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({
@@ -728,6 +830,7 @@ app.get('/api/seasons/:seasonId/episodes', async (req, res, next) => {
         );
 
         res.json(rows);
+
     } catch (error) {
         next(error);
     }
@@ -798,6 +901,7 @@ app.post('/api/admin/seasons/:seasonId/episodes', requireAdmin, async (req, res,
             id,
             message: 'Episodio creado correctamente.'
         });
+
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({
@@ -820,6 +924,7 @@ app.get('/api/admin/movies', requireAdmin, async (req, res, next) => {
         );
 
         res.json(rows);
+
     } catch (error) {
         next(error);
     }
@@ -897,11 +1002,16 @@ app.post(
                 id,
                 message: 'Película guardada correctamente.'
             });
+
         } catch (error) {
             next(error);
         }
     }
 );
+
+// ==================================================
+// ACTUALIZAR PELÍCULA
+// ==================================================
 
 app.put(
     '/api/admin/movies/:id',
@@ -912,7 +1022,7 @@ app.put(
             const b = req.body;
             const id = req.params.id;
 
-            // Buscar la película existente
+            // Buscar la película existente.
             const [rows] = await pool.execute(
                 `SELECT *
                  FROM movies
@@ -930,7 +1040,7 @@ app.put(
                 });
             }
 
-            // Validar campos obligatorios
+            // Validar campos obligatorios.
             if (!String(b.title || '').trim() || !b.genre) {
                 return res.status(400).json({
                     error: 'El título y el género son obligatorios.'
@@ -943,11 +1053,9 @@ app.put(
                 ? `/uploads/posters/${req.file.filename}`
                 : existing.poster_path;
 
-            // Preparar los datos usando la función
-            // que ya existe en tu server.js
             const values = getMovieValues(b, poster);
 
-            // Actualizar película en MySQL
+            // Actualizar película en PostgreSQL.
             await pool.execute(
                 `UPDATE movies SET
                     title = ?,
@@ -987,12 +1095,10 @@ app.put(
         }
     }
 );
-
 // ==================================================
-// EDITAR PELÍCULA
-// ==================================================
-
 // EDITAR EPISODIO
+// ==================================================
+
 app.put(
     '/api/admin/episodes/:id',
     requireAdmin,
@@ -1066,7 +1172,10 @@ app.put(
     }
 );
 
+// ==================================================
 // ELIMINAR EPISODIO
+// ==================================================
+
 app.delete(
     '/api/admin/episodes/:id',
     requireAdmin,
@@ -1093,10 +1202,6 @@ app.delete(
         }
     }
 );
-
-// ==================================================
-// ELIMINAR PELÍCULA O SERIE
-// ==================================================
 
 // ==================================================
 // ELIMINAR SERIE CON SUS TEMPORADAS Y EPISODIOS
@@ -1258,7 +1363,6 @@ app.delete(
         }
     }
 );
-
 // ==================================================
 // PANEL ADMINISTRADOR
 // ==================================================
@@ -1297,7 +1401,7 @@ async function startServer() {
 
         if (!admins.length) {
             throw new Error(
-                'No se encontró el administrador id=1 en MySQL.'
+                'No se encontró el administrador id=1 en Supabase.'
             );
         }
 
@@ -1306,7 +1410,7 @@ async function startServer() {
         );
 
         console.log(
-            `MySQL conectado. Títulos en la base: ${movieCount[0].total}`
+            `Supabase PostgreSQL conectado. Títulos en la base: ${movieCount[0].total}`
         );
 
         app.listen(PORT, () => {
@@ -1314,9 +1418,10 @@ async function startServer() {
                 `CineLibre disponible en http://localhost:${PORT}`
             );
         });
+
     } catch (error) {
         console.error(
-            'No se pudo iniciar CineLibre con MySQL:',
+            'No se pudo iniciar CineLibre con Supabase PostgreSQL:',
             error.message
         );
 
