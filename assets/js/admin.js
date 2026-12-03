@@ -834,10 +834,6 @@ adminReports?.addEventListener('change', async event => {
 
         renderReports();
 
-        if (result.message) {
-            console.info(result.message);
-        }
-
     } catch (err) {
         alert(err.message);
         await loadReports();
