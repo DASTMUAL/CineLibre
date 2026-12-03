@@ -1,5 +1,6 @@
 node_modules/
 .env
+dist/
 server/data/
 uploads/posters/*
 uploads/movies/*
