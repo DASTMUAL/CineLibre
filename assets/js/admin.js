@@ -188,7 +188,7 @@ movieForm.addEventListener('submit', async (e) => {
             source_name: String(form.get('sourceName') || '').trim() || null,
             source_url: String(form.get('sourceUrl') || '').trim() || null,
             content_type: 'movie',
-            published: true
+            published: 1
         };
 
         let oldPosterToDelete = null;
@@ -210,7 +210,12 @@ movieForm.addEventListener('submit', async (e) => {
         const isCreate = !editingMovieId;
 
         if (isCreate) {
-            const { error } = await sb.from('movies').insert(payload);
+            const { error } = await sb.from('movies').insert({
+                id: window.crypto.randomUUID(),
+                rights_status: '',
+                created_at: new Date().toISOString(),
+                ...payload
+            });
             if (error) throw new Error(error.message || 'No se pudo registrar la película.');
         } else {
             const { error } = await sb

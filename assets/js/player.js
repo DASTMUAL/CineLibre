@@ -701,7 +701,7 @@ if (movieDialog) {
                     content_type: currentReportContent.contentType,
                     content_id: currentReportContent.contentId,
                     series_id: currentReportContent.seriesId || null,
-                    season_id: currentReportContent.seasonId ? Number(currentReportContent.seasonId) : null,
+                    season_id: currentReportContent.seasonId ? String(currentReportContent.seasonId) : null,
                     problem_type: problemType,
                     description: description.trim()
                 });

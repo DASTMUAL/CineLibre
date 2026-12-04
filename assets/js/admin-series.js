@@ -56,7 +56,7 @@ seriesForm.addEventListener('submit', async event => {
             source_name: String(formData.get('sourceName') || '').trim() || null,
             source_url: String(formData.get('sourceUrl') || '').trim() || null,
             content_type: 'series',
-            published: true
+            published: 1
         };
 
         let oldPosterToDelete = null;
@@ -81,7 +81,12 @@ seriesForm.addEventListener('submit', async event => {
         if (isCreate) {
             const { data, error } = await sb
                 .from('movies')
-                .insert(payload)
+                .insert({
+                    id: window.crypto.randomUUID(),
+                    rights_status: '',
+                    created_at: new Date().toISOString(),
+                    ...payload
+                })
                 .select('id')
                 .single();
             if (error) throw new Error(error.message || 'No se pudo crear la serie.');
@@ -583,6 +588,7 @@ episodeForm.addEventListener('submit', async event => {
             const { error } = await sb
                 .from('episodes')
                 .insert({
+                    id: window.crypto.randomUUID(),
                     season_id: Number(seasonId),
                     ...episodePayload
                 });

@@ -304,7 +304,7 @@ async function loadMovies() {
         const { data, error } = await sb
             .from('movies')
             .select('id, title, year, director, genre, description, poster_path, playback_type, playback_url, source_name, source_url, content_type, rights_status, rights_evidence, rights_checked_at, published, created_at')
-            .eq('published', true)
+            .eq('published', 1)
             .order('created_at', { ascending: false });
 
         if (error) {
