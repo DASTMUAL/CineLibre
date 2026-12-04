@@ -2,6 +2,7 @@
   "name": "cinelibrezz",
   "account_id": "ec0be3227b7423a7027954f755842646",
   "compatibility_date": "2026-12-03",
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

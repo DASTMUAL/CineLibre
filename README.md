@@ -62,9 +62,21 @@ CineLibre puede desplegarse como sitio 100% estático sin servidor Node.js:
    - Crea un proyecto en Supabase y ejecuta [supabase/schema.sql](supabase/schema.sql) en el **SQL Editor**.
    - En **Authentication -> Users**, crea el usuario administrador (email y contraseña) y asígnale `{"role": "admin"}` en `app_metadata` (desde el Dashboard o SQL/API administrativa; nunca en `user_metadata`).
    - Copia tu `Project URL` y tu clave pública (`publishable` / `anon`) en [assets/js/supabase-config.js](assets/js/supabase-config.js). Nunca expongas `service_role`.
-2. **Netlify o Cloudflare Pages:**
-   - Publica la raíz del repositorio (`.`) sin comando de build.
+2. **Netlify o Cloudflare Pages / Workers:**
+   - Publica la raíz del repositorio (`.`) o `dist/` (`npm run build:static`) para Cloudflare Workers (`wrangler.jsonc`).
    - [_redirects](_redirects) y [netlify.toml](netlify.toml) resuelven `/admin` hacia `/admin.html`.
+
+### CI/CD con GitHub Actions
+
+El workflow [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) corre `npm run check` y `npm run build:static` en `develop` y `main`, y al hacer push a `main` despliega migraciones en Supabase (`supabase/migrations/`) y los assets estáticos en Cloudflare Workers.
+
+Configura estos **Repository Secrets** en GitHub (`Settings -> Secrets and variables -> Actions`):
+
+- `CLOUDFLARE_API_TOKEN` (token con permiso `Workers Scripts:Edit`)
+- `CLOUDFLARE_ACCOUNT_ID` (`ec0be3227b7423a7027954f755842646`)
+- `SUPABASE_PROJECT_REF` (`ujbyuoxodwtojmkevokf`)
+- `SUPABASE_ACCESS_TOKEN` (Personal Access Token con scope al proyecto/org)
+- `SUPABASE_DB_PASSWORD` (contraseña de la base de datos Postgres del proyecto)
 
 ## Reproducción externa
 
