@@ -152,6 +152,16 @@ h1, h2, h3, p {
     background: var(--panel);
 }
 
+.icon-button.is-active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(216, 183, 122, 0.12);
+}
+
+.icon-button.is-active svg {
+    fill: currentColor;
+}
+
 .menu-button {
     display: none;
 }

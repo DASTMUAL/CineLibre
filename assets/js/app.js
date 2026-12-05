@@ -1,9 +1,31 @@
 
+const FAVORITES_STORAGE_KEY = 'cinelibre.favorites.v1';
+
+function loadFavorites() {
+    try {
+        const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return [...new Set(parsed.map(id => String(id)).filter(Boolean))];
+    } catch {
+        return [];
+    }
+}
+
+function saveFavorites(favorites) {
+    try {
+        window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+    } catch {
+        // Ignore storage errors (e.g. private browsing quota)
+    }
+}
+
 const state = {
     query: '',
     genre: 'all',
     sort: 'featured',
-    favorites: [],
+    favorites: loadFavorites(),
     favoritesOnly: false
 };
 
@@ -176,6 +198,7 @@ grid.addEventListener('click', e => {
             ? state.favorites.filter(x => x !== id)
             : [...state.favorites, id];
 
+        saveFavorites(state.favorites);
         renderMovies();
         return;
     }
@@ -218,6 +241,17 @@ grid.addEventListener('keydown', e => {
 // MOSTRAR FAVORITOS
 // ==================================================
 
+function syncFavoritesToggleButton() {
+    const button = document.getElementById('favoritesToggle');
+    if (!button) return;
+
+    button.classList.toggle('is-active', state.favoritesOnly);
+    button.setAttribute('aria-pressed', state.favoritesOnly ? 'true' : 'false');
+    button.title = state.favoritesOnly
+        ? 'Volver al catálogo'
+        : 'Ver favoritos';
+}
+
 document.getElementById('favoritesToggle').addEventListener('click', () => {
     state.favoritesOnly = !state.favoritesOnly;
 
@@ -225,13 +259,7 @@ document.getElementById('favoritesToggle').addEventListener('click', () => {
 
     document.getElementById('searchInput').value = '';
 
-    const button = document.getElementById('favoritesToggle');
-
-    button.textContent = state.favoritesOnly ? '♥' : '♡';
-
-    button.title = state.favoritesOnly
-        ? 'Volver al catálogo'
-        : 'Ver favoritos';
+    syncFavoritesToggleButton();
 
     renderMovies();
 
@@ -253,7 +281,7 @@ document.getElementById('clearFilters').addEventListener('click', () => {
     document.getElementById('searchInput').value = '';
     document.getElementById('genreFilter').value = 'all';
 
-    document.getElementById('favoritesToggle').textContent = '♡';
+    syncFavoritesToggleButton();
 
     syncChips();
     renderMovies();
