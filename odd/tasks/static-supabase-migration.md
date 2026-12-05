@@ -26,7 +26,7 @@ Branch: `feat/static-supabase-migration` | Delivery strategy: `ask-on-risk` (for
 - [x] **T3** (`S3`, route: `inline`, status: `done`): Migrate public catalog and player (`assets/js/app.js`, `assets/js/player.js`) to Supabase queries.
 - [x] **T4** (`S4`, route: `inline`, status: `done`): Migrate admin panel (`admin.html`, `assets/js/admin.js`, `assets/js/admin-series.js`) to Supabase Auth, DB, and Storage.
 - [x] **T5** (`S5`, route: `inline`, status: `done`): Add static hosting config (`_redirects`, `netlify.toml`) and update `README.md`.
-- [ ] **T6** (`S1-S5`, route: `inline`, status: `pending`): Apply schema to target Supabase project (upon user authorization) and run end-to-end verification + `get_advisors`.
+- [x] **T6** (`S1-S5`, route: `inline`, status: `done`): Apply schema to target Supabase project (upon user authorization) and run end-to-end verification + `get_advisors`.
 
 ## Log
 
