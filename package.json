@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check scripts/build-static.js && node --check scripts/verify-app.js && node --check assets/js/supabase-config.js && node --check assets/js/supabase-client.js && node --check assets/js/movies.js && node --check assets/js/player.js && node --check assets/js/search.js && node --check assets/js/app.js && node --check assets/js/admin.js && node --check assets/js/admin-series.js",
+    "check": "node --check scripts/build-static.js && node --check scripts/verify-app.js && node --check assets/js/supabase-config.js && node --check assets/js/supabase-client.js && node --check assets/js/movies.js && node --check assets/js/ads-config.js && node --check assets/js/player.js && node --check assets/js/search.js && node --check assets/js/app.js && node --check assets/js/admin.js && node --check assets/js/admin-series.js",
     "build:static": "node scripts/build-static.js",
     "test": "node scripts/verify-app.js"
   },

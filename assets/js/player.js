@@ -185,6 +185,126 @@ function normalizePlaybackUrl(url) {
 }
 
 
+let activePrerollTimer = null;
+
+function clearActivePreroll() {
+    if (activePrerollTimer) {
+        clearInterval(activePrerollTimer);
+        activePrerollTimer = null;
+    }
+}
+
+function getAdsConfig() {
+    return window.CINELIBRE_ADS_CONFIG || {};
+}
+
+function playIconSVG() {
+    return `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+    `;
+}
+
+function buildSponsorBannerHTML() {
+    const banner = getAdsConfig().playerBanner;
+    if (!banner?.enabled || !banner.html) return '';
+
+    return `
+        <aside class="player-sponsor-slot" aria-label="${escapeHTML(banner.label || 'Patrocinador')}">
+            <span class="player-sponsor-label">${escapeHTML(banner.label || 'Patrocinador')}</span>
+            <div class="player-sponsor-body">${banner.html}</div>
+        </aside>
+    `;
+}
+
+function mountIframeInContainer(container) {
+    if (!container) return;
+    clearActivePreroll();
+
+    const embedSrc = container.dataset.embedSrc;
+    const embedTitle = container.dataset.embedTitle || 'Reproductor';
+    if (!embedSrc) return;
+
+    const iframe = document.createElement('iframe');
+    iframe.className = 'movie-video';
+    iframe.src = embedSrc;
+    iframe.title = embedTitle;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+
+    container.classList.remove('is-masked');
+    container.innerHTML = '';
+    container.appendChild(iframe);
+}
+
+function startMaskedPlayer(container) {
+    if (!container) return;
+    clearActivePreroll();
+
+    const preroll = getAdsConfig().preroll || {};
+    const duration = Math.max(0, Number(preroll.durationSeconds) || 0);
+
+    if (!preroll.enabled || duration === 0) {
+        mountIframeInContainer(container);
+        return;
+    }
+
+    const skipAfter = Math.max(0, Math.min(duration, Number(preroll.skipAfterSeconds) || 0));
+    let remaining = duration;
+
+    container.innerHTML = `
+        <div class="player-preroll">
+            <div class="player-preroll-bar">
+                <span class="player-sponsor-label">${escapeHTML(preroll.label || 'Espacio patrocinado')}</span>
+                <div class="player-preroll-controls">
+                    <span class="player-preroll-timer" data-preroll-timer>
+                        El video comienza en ${remaining}s
+                    </span>
+                    <button
+                        type="button"
+                        class="button button-secondary player-preroll-skip"
+                        data-preroll-skip
+                        ${skipAfter > 0 ? 'disabled' : ''}>
+                        ${skipAfter > 0 ? `Saltar en ${skipAfter}s` : 'Saltar anuncio'}
+                    </button>
+                </div>
+            </div>
+            <div class="player-preroll-body">
+                ${preroll.html || '<p class="player-preroll-placeholder">Preparando reproductor...</p>'}
+            </div>
+        </div>
+    `;
+
+    const timerEl = container.querySelector('[data-preroll-timer]');
+    const skipBtn = container.querySelector('[data-preroll-skip]');
+
+    activePrerollTimer = setInterval(() => {
+        remaining -= 1;
+        const elapsed = duration - remaining;
+
+        if (remaining <= 0) {
+            mountIframeInContainer(container);
+            return;
+        }
+
+        if (timerEl) {
+            timerEl.textContent = `El video comienza en ${remaining}s`;
+        }
+
+        if (skipBtn) {
+            const untilSkip = Math.max(0, skipAfter - elapsed);
+            if (untilSkip === 0) {
+                skipBtn.disabled = false;
+                skipBtn.textContent = 'Saltar anuncio';
+            } else {
+                skipBtn.textContent = `Saltar en ${untilSkip}s`;
+            }
+        }
+    }, 1000);
+}
+
 // ==================================================
 // CREAR REPRODUCTOR
 // ==================================================
@@ -216,10 +336,37 @@ function createPlayer(playbackUrl, title = 'contenido') {
                         Tu navegador no puede reproducir este video.
                     </video>
                 </div>
+                ${buildSponsorBannerHTML()}
             `;
         }
 
-        // Reproductor externo mediante iframe
+        // Reproductor externo mediante iframe (con máscara click-to-play / pre-roll opcional)
+
+        const adsCfg = getAdsConfig();
+        const shouldMask = adsCfg.facadeEnabled !== false || Boolean(adsCfg.preroll?.enabled);
+
+        if (shouldMask) {
+            return `
+                <div
+                    class="external-player is-masked"
+                    data-player-facade
+                    data-embed-src="${escapeHTML(playback.url)}"
+                    data-embed-title="Reproductor de ${escapeHTML(title)}">
+                    <div class="player-facade">
+                        <span class="player-facade-title">${escapeHTML(title)}</span>
+                        <button
+                            type="button"
+                            class="button button-primary player-play-button"
+                            data-player-play>
+                            ${playIconSVG()}
+                            <span>Reproducir</span>
+                        </button>
+                        <span class="player-facade-note">Carga bajo demanda</span>
+                    </div>
+                </div>
+                ${buildSponsorBannerHTML()}
+            `;
+        }
 
         return `
             <div class="external-player">
@@ -232,6 +379,7 @@ function createPlayer(playbackUrl, title = 'contenido') {
                     referrerpolicy="strict-origin-when-cross-origin">
                 </iframe>
             </div>
+            ${buildSponsorBannerHTML()}
         `;
 
     } catch (error) {
@@ -655,7 +803,24 @@ function escapeHTML(value) {
 const movieDialog = document.getElementById('movieDialog');
 
 if (movieDialog) {
+    movieDialog.addEventListener('click', (event) => {
+        const playBtn = event.target.closest('[data-player-play]');
+        if (playBtn) {
+            const container = playBtn.closest('[data-player-facade]');
+            startMaskedPlayer(container);
+            return;
+        }
+
+        const skipBtn = event.target.closest('[data-preroll-skip]');
+        if (skipBtn && !skipBtn.disabled) {
+            const container = skipBtn.closest('[data-player-facade]');
+            mountIframeInContainer(container);
+        }
+    });
+
     movieDialog.addEventListener('close', () => {
+        clearActivePreroll();
+
         const video = movieDialog.querySelector('video');
 
         if (video) {

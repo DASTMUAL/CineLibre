@@ -1608,3 +1608,114 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* ========================================
+   MÁSCARA DE REPRODUCTOR Y ANUNCIOS NO INVASIVOS
+======================================== */
+
+.external-player.is-masked {
+    background: radial-gradient(circle at 50% 35%, #23201b, #0b0b0a 75%);
+    border: 1px solid var(--line);
+}
+
+.player-facade {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    text-align: center;
+}
+
+.player-facade-title {
+    font: 600 20px var(--serif);
+    color: var(--text);
+    max-width: 80%;
+}
+
+.player-play-button {
+    border-radius: 0;
+    padding: 13px 24px;
+    font-size: 14px;
+}
+
+.player-facade-note {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.player-preroll {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #100f0d;
+}
+
+.player-preroll-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    flex-wrap: wrap;
+}
+
+.player-preroll-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.player-preroll-timer {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.player-preroll-skip {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.player-preroll-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    overflow: auto;
+}
+
+.player-preroll-placeholder {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.player-sponsor-slot {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    display: grid;
+    gap: 8px;
+}
+
+.player-sponsor-label {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.player-sponsor-body {
+    font-size: 13px;
+    color: var(--text);
+}
