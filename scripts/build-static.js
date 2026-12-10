@@ -7,7 +7,7 @@ const DIST = path.join(ROOT, 'dist');
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 
-for (const file of ['index.html', 'admin.html']) {
+for (const file of ['index.html', 'admin.html', 'robots.txt']) {
     const src = path.join(ROOT, file);
     if (fs.existsSync(src)) {
         fs.copyFileSync(src, path.join(DIST, file));
