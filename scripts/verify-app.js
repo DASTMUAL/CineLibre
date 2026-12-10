@@ -12,6 +12,7 @@ function readRepoFile(relPath) {
 
 function checkDistAssets() {
     assert.ok(fs.existsSync(DIST), 'dist/ directory must exist (run npm run build:static)');
+    assert.ok(fs.existsSync(path.join(DIST, 'robots.txt')), 'dist/robots.txt is missing');
 
     for (const htmlFile of ['index.html', 'admin.html']) {
         const htmlPath = path.join(DIST, htmlFile);
