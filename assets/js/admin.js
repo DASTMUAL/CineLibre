@@ -16,12 +16,19 @@ const reportsPendingBadge = document.getElementById('reportsPendingBadge');
 const reportStatusFilter = document.getElementById('reportStatusFilter');
 const refreshReportsButton = document.getElementById('refreshReportsButton');
 
+const adminSuggestions = document.getElementById('adminSuggestions');
+const suggestionsPendingBadge = document.getElementById('suggestionsPendingBadge');
+const suggestionStatusFilter = document.getElementById('suggestionStatusFilter');
+const refreshSuggestionsButton = document.getElementById('refreshSuggestionsButton');
+
 const adminMoviesView = document.getElementById('adminMoviesView');
 const adminSeriesView = document.getElementById('adminSeriesView');
 const adminReportsView = document.getElementById('adminReportsView');
+const adminSuggestionsView = document.getElementById('adminSuggestionsView');
 
 let editingMovieId = null;
 let reportsCache = [];
+let suggestionsCache = [];
 
 function setPosterPreview(previewId, src) {
     const container = document.getElementById(previewId);
@@ -83,6 +90,7 @@ function showDashboard(authenticated) {
     if (authenticated) {
         loadMovies();
         loadReports();
+        loadSuggestions();
     }
 }
 
@@ -775,6 +783,10 @@ document.querySelectorAll('[data-admin-view]').forEach(button => {
             adminReportsView.hidden = view !== 'reports';
         }
 
+        if (adminSuggestionsView) {
+            adminSuggestionsView.hidden = view !== 'suggestions';
+        }
+
         document.querySelectorAll('[data-admin-view]').forEach(navButton => {
             const isActive = navButton === button;
             navButton.classList.toggle('button-primary', isActive);
@@ -788,6 +800,10 @@ document.querySelectorAll('[data-admin-view]').forEach(button => {
 
         if (view === 'reports') {
             loadReports();
+        }
+
+        if (view === 'suggestions') {
+            loadSuggestions();
         }
     });
 });
@@ -843,6 +859,161 @@ adminReports?.addEventListener('change', async event => {
         alert(err.message);
         await loadReports();
 
+    } finally {
+        select.disabled = false;
+    }
+});
+
+// --------------------------------------------------
+// SUGERENCIAS DE USUARIOS
+// --------------------------------------------------
+
+const suggestionStatusLabels = {
+    pending: 'Pendiente',
+    reviewed: 'En revisión',
+    added: 'Agregada',
+    dismissed: 'Descartada'
+};
+
+function renderSuggestions() {
+    if (!adminSuggestions) return;
+
+    const filter = suggestionStatusFilter?.value || 'all';
+    const filtered = suggestionsCache.filter(item =>
+        filter === 'all' || item.status === filter
+    );
+
+    const pendingCount = suggestionsCache.filter(item =>
+        item.status === 'pending'
+    ).length;
+
+    if (suggestionsPendingBadge) {
+        suggestionsPendingBadge.textContent = pendingCount
+            ? `(${pendingCount})`
+            : '';
+    }
+
+    if (!filtered.length) {
+        adminSuggestions.innerHTML = `
+            <p class="empty-admin">
+                ${filter === 'all'
+                    ? 'No hay sugerencias recibidas.'
+                    : 'No hay sugerencias con este estado.'}
+            </p>
+        `;
+        return;
+    }
+
+    adminSuggestions.innerHTML = filtered.map(item => {
+        const statusLabel = suggestionStatusLabels[item.status] || item.status;
+        const typeLabel = item.content_type === 'series' ? 'Serie' : 'Película';
+        const yearLabel = item.release_year ? ` · ${item.release_year}` : '';
+
+        return `
+            <article class="admin-movie admin-report">
+                <div class="report-info">
+                    <div class="report-header">
+                        <strong>${escapeHTML(item.title)}</strong>
+                        <span class="report-status-pill status-${escapeHTML(item.status)}">
+                            ${escapeHTML(statusLabel)}
+                        </span>
+                    </div>
+
+                    <small>${escapeHTML(typeLabel + yearLabel)}</small>
+
+                    <p class="report-description">
+                        ${escapeHTML(item.notes || 'Sin notas adicionales.')}
+                    </p>
+
+                    <small>${escapeHTML(formatReportDate(item.created_at))}</small>
+                </div>
+
+                <div class="movie-actions report-actions">
+                    <label>
+                        Estado
+                        <select
+                            class="report-status-select"
+                            data-suggestion-status="${escapeHTML(item.id)}"
+                            aria-label="Estado de la sugerencia"
+                        >
+                            <option value="pending" ${item.status === 'pending' ? 'selected' : ''}>Pendiente</option>
+                            <option value="reviewed" ${item.status === 'reviewed' ? 'selected' : ''}>En revisión</option>
+                            <option value="added" ${item.status === 'added' ? 'selected' : ''}>Agregada</option>
+                            <option value="dismissed" ${item.status === 'dismissed' ? 'selected' : ''}>Descartada</option>
+                        </select>
+                    </label>
+                </div>
+            </article>
+        `;
+    }).join('');
+}
+
+async function loadSuggestions() {
+    if (!adminSuggestions) return;
+
+    adminSuggestions.innerHTML = '<p class="empty-admin">Cargando sugerencias...</p>';
+
+    try {
+        const sb = window.CineLibreSupabase.getClient();
+        const { data, error } = await sb
+            .from('suggestions')
+            .select('id, title, content_type, release_year, notes, status, created_at')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            if (error.code === 'PGRST205') {
+                throw new Error('La tabla public.suggestions aún no existe en Supabase. Ejecuta la migración SQL primero.');
+            }
+            throw new Error(error.message || 'No se pudieron cargar las sugerencias.');
+        }
+
+        const statusOrder = { pending: 0, reviewed: 1, added: 2, dismissed: 3 };
+        suggestionsCache = (Array.isArray(data) ? data : []).sort((a, b) => {
+            const sa = statusOrder[a.status] ?? 99;
+            const sbOrder = statusOrder[b.status] ?? 99;
+            if (sa !== sbOrder) return sa - sbOrder;
+            return new Date(b.created_at) - new Date(a.created_at);
+        });
+
+        renderSuggestions();
+    } catch (err) {
+        adminSuggestions.innerHTML = `<p class="empty-admin">${escapeHTML(err.message)}</p>`;
+        if (suggestionsPendingBadge) {
+            suggestionsPendingBadge.textContent = '';
+        }
+    }
+}
+
+suggestionStatusFilter?.addEventListener('change', renderSuggestions);
+refreshSuggestionsButton?.addEventListener('click', loadSuggestions);
+
+adminSuggestions?.addEventListener('change', async event => {
+    const select = event.target.closest('[data-suggestion-status]');
+    if (!select) return;
+
+    const suggestionId = select.dataset.suggestionStatus;
+    const newStatus = select.value;
+    select.disabled = true;
+
+    try {
+        const sb = window.CineLibreSupabase.getClient();
+        const { error } = await sb
+            .from('suggestions')
+            .update({ status: newStatus })
+            .eq('id', Number(suggestionId));
+
+        if (error) {
+            throw new Error(error.message || 'No se pudo actualizar la sugerencia.');
+        }
+
+        const item = suggestionsCache.find(entry => String(entry.id) === String(suggestionId));
+        if (item) {
+            item.status = newStatus;
+        }
+        renderSuggestions();
+    } catch (err) {
+        alert(err.message);
+        await loadSuggestions();
     } finally {
         select.disabled = false;
     }

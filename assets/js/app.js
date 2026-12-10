@@ -26,13 +26,61 @@ const state = {
     genre: 'all',
     sort: 'featured',
     favorites: loadFavorites(),
-    favoritesOnly: false
+    favoritesOnly: false,
+    loading: Boolean(window.CineLibreSupabase?.isConfigured())
 };
 
 const grid = document.getElementById('movieGrid');
 const empty = document.getElementById('emptyState');
 
+function heartIconSVG(filled) {
+    return `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.5s-7-4.5-9-9.2C1.4 7.7 3.7 4.5 7.2 4.5c2 0 3.7 1 4.8 2.6 1.1-1.6 2.8-2.6 4.8-2.6 3.5 0 5.8 3.2 4.2 6.8-2 4.7-9 9.2-9 9.2z"></path>
+        </svg>
+    `;
+}
+
+function renderFilterChips() {
+    const chipsContainer = document.getElementById('filterChips');
+    const genreSelect = document.getElementById('genreFilter');
+    if (!chipsContainer || !genreSelect) return;
+
+    const availableGenres = new Set(
+        MOVIES.map(m => m.genre).filter(Boolean)
+    );
+
+    const options = Array.from(genreSelect.options).filter(
+        opt => opt.value === 'all' || availableGenres.has(opt.value)
+    );
+
+    chipsContainer.innerHTML = options.map(opt => {
+        const label = opt.value === 'all' ? 'Todo' : opt.textContent.trim();
+        const selected = state.genre === opt.value ? 'selected' : '';
+        return `<button class="chip ${selected}" type="button" data-genre="${escapeHTML(opt.value)}">${escapeHTML(label)}</button>`;
+    }).join('');
+}
+
 function renderMovies() {
+    const countEl = document.getElementById('catalogCount');
+
+    if (state.loading) {
+        if (countEl) {
+            countEl.innerHTML = 'Cargando <span>catálogo...</span>';
+        }
+        grid.innerHTML = Array.from({ length: 6 }, () => `
+            <div class="movie-card movie-skeleton" aria-hidden="true">
+                <div class="poster skeleton-box"></div>
+                <div class="movie-meta">
+                    <div class="skeleton-line"></div>
+                </div>
+            </div>
+        `).join('');
+        empty.hidden = true;
+        grid.hidden = false;
+        return;
+    }
+
     const movies = filterMovies(
         MOVIES,
         state.query,
@@ -42,10 +90,12 @@ function renderMovies() {
         state.favorites
     );
 
-    document.getElementById('catalogCount').innerHTML =
-        `${movies.length} <span>${movies.length === 1 ? 'título' : 'títulos'} en esta vista</span>`;
+    if (countEl) {
+        countEl.innerHTML =
+            `${movies.length} <span>${movies.length === 1 ? 'título' : 'títulos'} en esta vista</span>`;
+    }
 
-    grid.innerHTML = movies.map(movie => {
+    grid.innerHTML = movies.map((movie, index) => {
         const isFavorite = state.favorites.includes(movie.id);
 
         const contentType =
@@ -54,6 +104,7 @@ function renderMovies() {
             'movie';
 
         const isSeries = contentType === 'series';
+        const fetchPriority = index < 4 ? 'high' : 'low';
 
         return `
             <article
@@ -66,6 +117,10 @@ function renderMovies() {
                     class="poster"
                     style="background:radial-gradient(circle at 50% 35%,${posterTone(movie.genre)},#141311 76%)">
 
+                    <span class="poster-art" aria-hidden="true">
+                        ${escapeHTML(movie.symbol)}
+                    </span>
+
                     ${
                         movie.poster
                             ? `
@@ -73,13 +128,13 @@ function renderMovies() {
                                     class="poster-image"
                                     src="${escapeHTML(movie.poster)}"
                                     alt=""
-                                    loading="lazy">
+                                    width="300"
+                                    height="450"
+                                    loading="lazy"
+                                    decoding="async"
+                                    fetchpriority="${fetchPriority}">
                             `
-                            : `
-                                <span class="poster-art">
-                                    ${escapeHTML(movie.symbol)}
-                                </span>
-                            `
+                            : ''
                     }
 
                     <span class="poster-label">
@@ -92,10 +147,10 @@ function renderMovies() {
 
                     <button
                         class="favorite-button ${isFavorite ? 'is-favorite' : ''}"
+                        type="button"
                         data-favorite="${escapeHTML(movie.id)}"
                         aria-label="${isFavorite ? 'Quitar de' : 'Añadir a'} favoritos">
-
-                        ${isFavorite ? '♥' : '♡'}
+                        ${heartIconSVG(isFavorite)}
                     </button>
                 </div>
 
@@ -121,7 +176,21 @@ function renderMovies() {
 
     empty.hidden = movies.length !== 0;
     grid.hidden = movies.length === 0;
+
+    const emptySuggestBtn = document.getElementById('emptySuggestButton');
+    if (emptySuggestBtn) {
+        const trimmed = state.query.trim();
+        emptySuggestBtn.textContent = trimmed
+            ? `Sugerir "${trimmed.slice(0, 28)}${trimmed.length > 28 ? '…' : ''}"`
+            : 'Sugerir título';
+    }
 }
+
+grid.addEventListener('error', e => {
+    if (e.target && e.target.matches('img.poster-image')) {
+        e.target.remove();
+    }
+}, true);
 
 
 // ==================================================
@@ -143,9 +212,42 @@ function posterTone(genre) {
 // BÚSQUEDA Y FILTROS
 // ==================================================
 
-document.getElementById('searchInput').addEventListener('input', e => {
-    state.query = e.target.value;
-    renderMovies();
+let searchDebounceTimer = null;
+const searchInputEl = document.getElementById('searchInput');
+const searchShortcutEl = document.getElementById('searchShortcut');
+
+if (searchShortcutEl) {
+    const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+    searchShortcutEl.textContent = isApple ? '⌘ K' : 'Ctrl K';
+}
+
+searchInputEl.addEventListener('input', e => {
+    const value = e.target.value;
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+        state.query = value;
+        renderMovies();
+    }, 120);
+});
+
+searchInputEl.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        if (searchInputEl.value) {
+            searchInputEl.value = '';
+            state.query = '';
+            renderMovies();
+        } else {
+            searchInputEl.blur();
+        }
+    }
+});
+
+document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputEl.focus();
+        searchInputEl.select();
+    }
 });
 
 document.getElementById('genreFilter').addEventListener('change', e => {
@@ -289,6 +391,119 @@ document.getElementById('clearFilters').addEventListener('click', () => {
 
 
 // ==================================================
+// SUGERENCIAS DE TÍTULOS
+// ==================================================
+
+const suggestionPanel = document.getElementById('suggestionPanel');
+const suggestionForm = document.getElementById('suggestionForm');
+const suggestionTitleInput = document.getElementById('suggestionTitle');
+const suggestionFeedback = document.getElementById('suggestionFeedback');
+const openSuggestionButton = document.getElementById('openSuggestionButton');
+
+function setSuggestionPanelOpen(open, prefillTitle = '') {
+    if (!suggestionPanel) return;
+
+    suggestionPanel.hidden = !open;
+    if (openSuggestionButton) {
+        openSuggestionButton.setAttribute('aria-expanded', String(open));
+    }
+
+    if (open) {
+        if (suggestionTitleInput && prefillTitle && !suggestionTitleInput.value.trim()) {
+            suggestionTitleInput.value = prefillTitle.trim();
+        }
+        if (suggestionFeedback) {
+            suggestionFeedback.hidden = true;
+            suggestionFeedback.className = 'suggestion-feedback';
+            suggestionFeedback.textContent = '';
+        }
+        suggestionPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        suggestionTitleInput?.focus();
+    }
+}
+
+document.getElementById('emptySuggestButton')?.addEventListener('click', () => {
+    setSuggestionPanelOpen(true, state.query);
+});
+
+openSuggestionButton?.addEventListener('click', () => {
+    setSuggestionPanelOpen(suggestionPanel.hidden, state.query);
+});
+
+document.getElementById('closeSuggestionButton')?.addEventListener('click', () => {
+    setSuggestionPanelOpen(false);
+});
+
+suggestionForm?.addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const submitButton = document.getElementById('suggestionSubmitButton');
+    const formData = new FormData(suggestionForm);
+    const title = String(formData.get('title') || '').trim();
+    const contentType = String(formData.get('content_type') || 'movie');
+    const rawYear = String(formData.get('release_year') || '').trim();
+    const releaseYear = rawYear ? Number.parseInt(rawYear, 10) : null;
+    const notes = String(formData.get('notes') || '').trim();
+
+    if (!title) {
+        if (suggestionFeedback) {
+            suggestionFeedback.textContent = 'Escribe el título de la película o serie.';
+            suggestionFeedback.className = 'suggestion-feedback is-error';
+            suggestionFeedback.hidden = false;
+        }
+        return;
+    }
+
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Enviando...';
+    }
+
+    if (suggestionFeedback) {
+        suggestionFeedback.hidden = true;
+        suggestionFeedback.className = 'suggestion-feedback';
+    }
+
+    try {
+        const sb = window.CineLibreSupabase?.getClient();
+        const { error } = await sb
+            .from('suggestions')
+            .insert({
+                title,
+                content_type: contentType === 'series' ? 'series' : 'movie',
+                release_year: Number.isInteger(releaseYear) ? releaseYear : null,
+                notes
+            });
+
+        if (error) {
+            if (error.code === 'PGRST205') {
+                throw new Error('Las sugerencias aún no están habilitadas en la base de datos.');
+            }
+            throw new Error(error.message || 'No se pudo enviar la sugerencia.');
+        }
+
+        suggestionForm.reset();
+        if (suggestionFeedback) {
+            suggestionFeedback.textContent = '¡Gracias! Tu sugerencia quedó registrada para revisión.';
+            suggestionFeedback.className = 'suggestion-feedback is-success';
+            suggestionFeedback.hidden = false;
+        }
+    } catch (error) {
+        if (suggestionFeedback) {
+            suggestionFeedback.textContent = error.message || 'No se pudo enviar la sugerencia.';
+            suggestionFeedback.className = 'suggestion-feedback is-error';
+            suggestionFeedback.hidden = false;
+        }
+    } finally {
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Enviar sugerencia';
+        }
+    }
+});
+
+
+// ==================================================
 // CERRAR DIÁLOGO
 // ==================================================
 
@@ -347,12 +562,14 @@ async function loadMovies() {
                     symbol: (movie.title || 'C').charAt(0).toUpperCase()
                 };
             });
-
-            renderMovies();
         }
     } catch (error) {
         console.error('Error cargando catálogo:', error);
         // Si falla Supabase, se conserva el catálogo de demostración.
+    } finally {
+        state.loading = false;
+        renderFilterChips();
+        renderMovies();
     }
 }
 
@@ -361,5 +578,6 @@ async function loadMovies() {
 // INICIALIZAR
 // ==================================================
 
+renderFilterChips();
 renderMovies();
 loadMovies();

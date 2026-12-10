@@ -11,15 +11,61 @@ let currentReportContent = null;
 // BOTÓN DE REPORTE
 // ==================================================
 
+function reportIconSVG() {
+    return `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+    `;
+}
+
+function checkIconSVG() {
+    return `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+    `;
+}
+
 function reportButtonHTML() {
     return `
-        <div class="report-container">
+        <div class="report-container" data-report-wrapper>
             <button
                 type="button"
                 class="report-button"
-                data-report-content>
-                ⚠️ Reportar problema
+                data-report-content
+                aria-expanded="false">
+                ${reportIconSVG()}
+                <span>Reportar problema</span>
             </button>
+            <form class="report-panel" data-report-form hidden>
+                <div class="report-panel-head">
+                    <strong>Reportar problema</strong>
+                    <span class="report-panel-target" data-report-target></span>
+                </div>
+                <label class="report-field">
+                    <span>Tipo de problema</span>
+                    <select name="problem_type" required>
+                        <option value="video_not_loading">El video no carga</option>
+                        <option value="buffering">Se queda cargando</option>
+                        <option value="no_audio">No tiene sonido</option>
+                        <option value="wrong_content">El contenido no corresponde</option>
+                        <option value="link_unavailable">El enlace dejó de funcionar</option>
+                        <option value="other">Otro problema</option>
+                    </select>
+                </label>
+                <label class="report-field">
+                    <span>Detalles (opcional)</span>
+                    <textarea name="description" rows="2" maxlength="1000" placeholder="Cuéntanos qué ocurrió para revisarlo rápido."></textarea>
+                </label>
+                <p class="report-feedback" data-report-feedback hidden></p>
+                <div class="report-panel-actions">
+                    <button type="button" class="button button-secondary report-cancel" data-report-cancel>Cancelar</button>
+                    <button type="submit" class="button button-primary report-submit" data-report-submit>Enviar reporte</button>
+                </div>
+            </form>
         </div>
     `;
 }
@@ -640,58 +686,76 @@ if (movieDialog) {
 // ==================================================
 
 if (movieDialog) {
-    movieDialog.addEventListener('click', async (event) => {
-        const button = event.target.closest(
-            '[data-report-content]'
-        );
+    movieDialog.addEventListener('click', (event) => {
+        const cancelBtn = event.target.closest('[data-report-cancel]');
+        if (cancelBtn) {
+            const wrapper = cancelBtn.closest('[data-report-wrapper]');
+            const form = wrapper?.querySelector('[data-report-form]');
+            const trigger = wrapper?.querySelector('[data-report-content]');
+            if (form) form.hidden = true;
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            return;
+        }
 
+        const button = event.target.closest('[data-report-content]');
         if (!button) return;
 
+        const wrapper = button.closest('[data-report-wrapper]');
+        const form = wrapper?.querySelector('[data-report-form]');
+        const feedback = wrapper?.querySelector('[data-report-feedback]');
+        const targetLabel = wrapper?.querySelector('[data-report-target]');
+
+        if (!currentReportContent || !form) return;
+
+        const nextHidden = !form.hidden;
+        form.hidden = nextHidden;
+        button.setAttribute('aria-expanded', String(!nextHidden));
+
+        if (!nextHidden) {
+            if (targetLabel) {
+                targetLabel.textContent = currentReportContent.title || '';
+            }
+            if (feedback) {
+                feedback.hidden = true;
+                feedback.textContent = '';
+                feedback.classList.remove('is-error');
+            }
+            form.querySelector('select[name="problem_type"]')?.focus();
+        }
+    });
+
+    movieDialog.addEventListener('submit', async (event) => {
+        const form = event.target.closest('[data-report-form]');
+        if (!form) return;
+
+        event.preventDefault();
+
+        const wrapper = form.closest('[data-report-wrapper]');
+        const button = wrapper?.querySelector('[data-report-content]');
+        const submitBtn = form.querySelector('[data-report-submit]');
+        const feedback = form.querySelector('[data-report-feedback]');
+
         if (!currentReportContent) {
-            alert('No se pudo identificar el contenido.');
+            if (feedback) {
+                feedback.textContent = 'No se pudo identificar el contenido.';
+                feedback.classList.add('is-error');
+                feedback.hidden = false;
+            }
             return;
         }
 
-        const problemTypes = {
-            1: 'video_not_loading',
-            2: 'buffering',
-            3: 'no_audio',
-            4: 'wrong_content',
-            5: 'link_unavailable',
-            6: 'other'
-        };
+        const formData = new FormData(form);
+        const problemType = String(formData.get('problem_type') || '').trim();
+        const description = String(formData.get('description') || '').trim();
 
-        const choice = prompt(
-            `Reportar problema de:\n\n` +
-            `${currentReportContent.title}\n\n` +
-            `Escribe el número del problema:\n\n` +
-            `1. El video no carga\n` +
-            `2. Se queda cargando\n` +
-            `3. No tiene sonido\n` +
-            `4. El contenido no corresponde\n` +
-            `5. El enlace dejó de funcionar\n` +
-            `6. Otro problema`
-        );
-
-        if (choice === null) return;
-
-        const problemType = problemTypes[
-            String(choice).trim()
-        ];
-
-        if (!problemType) {
-            alert('Selecciona un número válido del 1 al 6.');
-            return;
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Enviando...';
         }
-
-        const description = prompt(
-            'Si quieres, agrega más detalles sobre el problema:'
-        );
-
-        if (description === null) return;
-
-        button.disabled = true;
-        button.textContent = 'Enviando reporte...';
+        if (feedback) {
+            feedback.hidden = true;
+            feedback.classList.remove('is-error');
+        }
 
         try {
             const sb = window.CineLibreSupabase.getClient();
@@ -703,22 +767,32 @@ if (movieDialog) {
                     series_id: currentReportContent.seriesId || null,
                     season_id: currentReportContent.seasonId ? String(currentReportContent.seasonId) : null,
                     problem_type: problemType,
-                    description: description.trim()
+                    description
                 });
 
             if (error) {
                 throw new Error(error.message || 'No se pudo enviar el reporte.');
             }
 
-            alert('Reporte enviado. Gracias por avisarnos.');
+            form.hidden = true;
+            form.reset();
 
-            button.textContent = '✓ Reporte enviado';
-
+            if (button) {
+                button.disabled = true;
+                button.setAttribute('aria-expanded', 'false');
+                button.innerHTML = `${checkIconSVG()}<span>Reporte enviado</span>`;
+            }
         } catch (error) {
-            alert(error.message);
-
-            button.disabled = false;
-            button.textContent = '⚠️ Reportar problema';
+            if (feedback) {
+                feedback.textContent = error.message || 'No se pudo enviar el reporte.';
+                feedback.classList.add('is-error');
+                feedback.hidden = false;
+            }
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Enviar reporte';
+            }
         }
     });
 }

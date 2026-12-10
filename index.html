@@ -14,7 +14,8 @@
 
     <title>CineLibre — Cine libre para todos</title>
 
-    <!-- Fuentes -->
+    <!-- Fuentes y conexiones previas -->
+    <link rel="preconnect" href="https://ujbyuoxodwtojmkevokf.supabase.co" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
         rel="preconnect"
@@ -204,11 +205,11 @@
                     <input
                         id="searchInput"
                         type="search"
-                        placeholder="Buscar películas, directores..."
+                        placeholder="Buscar por título, género, director..."
                         autocomplete="off"
                     >
 
-                    <kbd>⌘ K</kbd>
+                    <kbd id="searchShortcut">⌘ K</kbd>
 
                 </label>
 
@@ -323,14 +324,122 @@
                     Prueba con otro título o cambia los filtros.
                 </p>
 
-                <button
-                    class="button button-secondary"
-                    id="clearFilters"
-                >
-                    Limpiar filtros
-                </button>
+                <div class="empty-actions">
+                    <button
+                        class="button button-secondary"
+                        id="clearFilters"
+                        type="button"
+                    >
+                        Limpiar filtros
+                    </button>
+
+                    <button
+                        class="button button-primary"
+                        id="emptySuggestButton"
+                        type="button"
+                    >
+                        Sugerir este título
+                    </button>
+                </div>
 
             </div>
+
+
+            <!-- Sugerir película o serie -->
+            <div class="catalog-suggest-bar">
+                <span>¿Buscas una obra de dominio público que todavía no está en CineLibre?</span>
+                <button
+                    class="text-link catalog-suggest-trigger"
+                    id="openSuggestionButton"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="suggestionPanel"
+                >
+                    Sugerir película o serie
+                </button>
+            </div>
+
+            <section
+                class="suggestion-panel"
+                id="suggestionPanel"
+                aria-labelledby="suggestionHeading"
+                hidden
+            >
+                <div class="suggestion-panel-head">
+                    <div>
+                        <h3 id="suggestionHeading">Sugerir película o serie</h3>
+                        <p>Revisamos sugerencias de obras de dominio público o con distribución libre verificable.</p>
+                    </div>
+                    <button
+                        class="icon-button"
+                        id="closeSuggestionButton"
+                        type="button"
+                        aria-label="Cerrar formulario de sugerencia"
+                    >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="suggestionForm" class="suggestion-form">
+                    <div class="suggestion-grid">
+                        <label class="suggestion-field">
+                            <span>Título *</span>
+                            <input
+                                id="suggestionTitle"
+                                name="title"
+                                type="text"
+                                maxlength="200"
+                                required
+                                placeholder="Ej. Metrópolis, Charade, Night of the Living Dead"
+                            >
+                        </label>
+
+                        <label class="suggestion-field">
+                            <span>Tipo</span>
+                            <select name="content_type">
+                                <option value="movie">Película</option>
+                                <option value="series">Serie</option>
+                            </select>
+                        </label>
+
+                        <label class="suggestion-field">
+                            <span>Año (opcional)</span>
+                            <input
+                                name="release_year"
+                                type="number"
+                                min="1888"
+                                max="2100"
+                                placeholder="Ej. 1963"
+                            >
+                        </label>
+                    </div>
+
+                    <label class="suggestion-field">
+                        <span>Notas o enlace de referencia (opcional)</span>
+                        <textarea
+                            name="notes"
+                            rows="2"
+                            maxlength="1000"
+                            placeholder="Ej. Disponible en Internet Archive o Wikimedia Commons..."
+                        ></textarea>
+                    </label>
+
+                    <p id="suggestionFeedback" class="suggestion-feedback" hidden></p>
+
+                    <div class="suggestion-actions">
+                        <button
+                            class="button button-primary"
+                            id="suggestionSubmitButton"
+                            type="submit"
+                        >
+                            Enviar sugerencia
+                        </button>
+                    </div>
+                </form>
+            </section>
 
 
             
@@ -399,13 +508,13 @@
 
 
     <!-- ==================== SCRIPTS ==================== -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
-    <script src="assets/js/supabase-config.js"></script>
-    <script src="assets/js/supabase-client.js"></script>
-    <script src="assets/js/movies.js"></script>
-    <script src="assets/js/player.js"></script>
-    <script src="assets/js/search.js"></script>
-    <script src="assets/js/app.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+    <script defer src="assets/js/supabase-config.js"></script>
+    <script defer src="assets/js/supabase-client.js"></script>
+    <script defer src="assets/js/movies.js"></script>
+    <script defer src="assets/js/player.js"></script>
+    <script defer src="assets/js/search.js"></script>
+    <script defer src="assets/js/app.js"></script>
 
 </body>
 </html>

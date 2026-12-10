@@ -9,6 +9,7 @@
 
     <title>Administración · CineLibre</title>
 
+    <link rel="preconnect" href="https://ujbyuoxodwtojmkevokf.supabase.co" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -166,6 +167,16 @@
                     data-admin-view="reports"
                 >
                     Reportes <span id="reportsPendingBadge"></span>
+                </button>
+
+                <button
+                    class="button button-secondary"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-admin-view="suggestions"
+                >
+                    Sugerencias <span id="suggestionsPendingBadge"></span>
                 </button>
             </div>
 
@@ -883,17 +894,90 @@
 
                 </section>
 
+                <section
+                    id="adminSuggestionsView"
+                    class="admin-panel"
+                    hidden
+                >
+
+                    <div class="library-title">
+
+                        <div>
+                            <h2>
+                                Sugerencias de usuarios
+                            </h2>
+
+                            <p class="admin-muted">
+                                Películas y series solicitadas cuando no aparecen en el catálogo.
+                            </p>
+                        </div>
+
+                        <button
+                            id="refreshSuggestionsButton"
+                            class="button button-secondary"
+                            type="button"
+                        >
+                            Actualizar
+                        </button>
+
+                    </div>
+
+                    <div class="library-search reports-toolbar">
+
+                        <label for="suggestionStatusFilter">
+                            Filtrar por estado
+                        </label>
+
+                        <select id="suggestionStatusFilter">
+
+                            <option value="all">
+                                Todas
+                            </option>
+
+                            <option value="pending">
+                                Pendientes
+                            </option>
+
+                            <option value="reviewed">
+                                En revisión
+                            </option>
+
+                            <option value="added">
+                                Agregadas
+                            </option>
+
+                            <option value="dismissed">
+                                Descartadas
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div
+                        id="adminSuggestions"
+                        class="admin-movies"
+                    >
+
+                        <p class="empty-admin">
+                            Inicia sesión para cargar las sugerencias.
+                        </p>
+
+                    </div>
+
+                </section>
+
         </section><!-- /dashboard -->
 
     </main>
 
 
     <!-- JAVASCRIPT -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
-    <script src="assets/js/supabase-config.js"></script>
-    <script src="assets/js/supabase-client.js"></script>
-    <script src="assets/js/admin.js"></script>
-    <script src="assets/js/admin-series.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+    <script defer src="assets/js/supabase-config.js"></script>
+    <script defer src="assets/js/supabase-client.js"></script>
+    <script defer src="assets/js/admin.js"></script>
+    <script defer src="assets/js/admin-series.js"></script>
 
 </body>
 </html>

@@ -180,6 +180,8 @@
     padding: 14px;
     background: #100f0d;
     border: 1px solid var(--line);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 110px;
 }
 
 .admin-movie strong {
@@ -484,14 +486,21 @@
     color: var(--accent);
 }
 
-.report-status-pill.status-reviewing {
+.report-status-pill.status-reviewing,
+.report-status-pill.status-reviewed {
     border-color: rgba(154, 192, 224, 0.45);
     color: #9ac0e0;
 }
 
-.report-status-pill.status-resolved {
+.report-status-pill.status-resolved,
+.report-status-pill.status-added {
     border-color: rgba(158, 183, 138, 0.45);
     color: #9eb78a;
+}
+
+.report-status-pill.status-dismissed {
+    border-color: rgba(229, 152, 138, 0.45);
+    color: #e5988a;
 }
 
 /* LISTA CON SCROLL INTERNO */
