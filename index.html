@@ -352,106 +352,6 @@
 
             </div>
 
-
-            <!-- Sugerir película o serie -->
-            <div class="catalog-suggest-bar">
-                <span>¿Buscas una obra de dominio público que todavía no está en CineLibre?</span>
-                <button
-                    class="text-link catalog-suggest-trigger"
-                    id="openSuggestionButton"
-                    type="button"
-                    aria-expanded="false"
-                    aria-controls="suggestionPanel"
-                >
-                    Sugerir película o serie
-                </button>
-            </div>
-
-            <section
-                class="suggestion-panel"
-                id="suggestionPanel"
-                aria-labelledby="suggestionHeading"
-                hidden
-            >
-                <div class="suggestion-panel-head">
-                    <div>
-                        <h3 id="suggestionHeading">Sugerir película o serie</h3>
-                        <p>Revisamos sugerencias de obras de dominio público o con distribución libre verificable.</p>
-                    </div>
-                    <button
-                        class="icon-button"
-                        id="closeSuggestionButton"
-                        type="button"
-                        aria-label="Cerrar formulario de sugerencia"
-                    >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    </button>
-                </div>
-
-                <form id="suggestionForm" class="suggestion-form">
-                    <div class="suggestion-grid">
-                        <label class="suggestion-field">
-                            <span>Título *</span>
-                            <input
-                                id="suggestionTitle"
-                                name="title"
-                                type="text"
-                                maxlength="200"
-                                required
-                                placeholder="Ej. Metrópolis, Charade, Night of the Living Dead"
-                            >
-                        </label>
-
-                        <label class="suggestion-field">
-                            <span>Tipo</span>
-                            <select name="content_type">
-                                <option value="movie">Película</option>
-                                <option value="series">Serie</option>
-                            </select>
-                        </label>
-
-                        <label class="suggestion-field">
-                            <span>Año (opcional)</span>
-                            <input
-                                name="release_year"
-                                type="number"
-                                min="1888"
-                                max="2100"
-                                placeholder="Ej. 1963"
-                            >
-                        </label>
-                    </div>
-
-                    <label class="suggestion-field">
-                        <span>Notas o enlace de referencia (opcional)</span>
-                        <textarea
-                            name="notes"
-                            rows="2"
-                            maxlength="1000"
-                            placeholder="Ej. Disponible en Internet Archive o Wikimedia Commons..."
-                        ></textarea>
-                    </label>
-
-                    <p id="suggestionFeedback" class="suggestion-feedback" hidden></p>
-
-                    <div class="suggestion-actions">
-                        <button
-                            class="button button-primary"
-                            id="suggestionSubmitButton"
-                            type="submit"
-                        >
-                            Enviar sugerencia
-                        </button>
-                    </div>
-                </form>
-            </section>
-
-
-            
-
         </section>
 
 
@@ -499,6 +399,118 @@
 
     </footer>
 
+
+    <!-- ==================== WIDGET FLOTANTE DE SUGERENCIAS ==================== -->
+    <div class="suggestion-widget" id="suggestionWidget">
+        <section
+            class="suggestion-panel"
+            id="suggestionPanel"
+            aria-labelledby="suggestionHeading"
+            hidden
+        >
+            <div class="suggestion-panel-head">
+                <div>
+                    <h3 id="suggestionHeading">Sugerir título</h3>
+                    <p>¿Falta alguna obra de dominio público?</p>
+                </div>
+                <button
+                    class="icon-button"
+                    id="closeSuggestionButton"
+                    type="button"
+                    aria-label="Minimizar sugerencias"
+                    title="Minimizar"
+                >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="suggestionForm" class="suggestion-form">
+                <input
+                    type="text"
+                    name="website"
+                    class="hp-field"
+                    tabindex="-1"
+                    autocomplete="off"
+                    aria-hidden="true"
+                >
+
+                <label class="suggestion-field">
+                    <span>Título *</span>
+                    <input
+                        id="suggestionTitle"
+                        name="title"
+                        type="text"
+                        minlength="2"
+                        maxlength="200"
+                        required
+                        placeholder="Ej. Metrópolis, Charade"
+                    >
+                </label>
+
+                <div class="suggestion-grid">
+                    <label class="suggestion-field">
+                        <span>Tipo</span>
+                        <select name="content_type">
+                            <option value="movie">Película</option>
+                            <option value="series">Serie</option>
+                        </select>
+                    </label>
+
+                    <label class="suggestion-field">
+                        <span>Año</span>
+                        <input
+                            name="release_year"
+                            type="number"
+                            min="1888"
+                            max="2100"
+                            placeholder="1963"
+                        >
+                    </label>
+                </div>
+
+                <label class="suggestion-field">
+                    <span>Notas o enlace (opcional)</span>
+                    <textarea
+                        name="notes"
+                        rows="2"
+                        maxlength="1000"
+                        placeholder="Ej. Disponible en Internet Archive..."
+                    ></textarea>
+                </label>
+
+                <p id="suggestionFeedback" class="suggestion-feedback" hidden></p>
+
+                <div class="suggestion-actions">
+                    <button
+                        class="button button-primary"
+                        id="suggestionSubmitButton"
+                        type="submit"
+                    >
+                        Enviar sugerencia
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <button
+            class="suggestion-fab"
+            id="openSuggestionButton"
+            type="button"
+            aria-label="Sugerir película o serie"
+            title="Sugerir película o serie"
+            aria-expanded="false"
+            aria-controls="suggestionPanel"
+        >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                <line x1="12" y1="8" x2="12" y2="14"></line>
+                <line x1="9" y1="11" x2="15" y2="11"></line>
+            </svg>
+        </button>
+    </div>
 
     <!-- ==================== DIÁLOGO DE PELÍCULA ==================== -->
     <dialog

@@ -391,8 +391,12 @@ document.getElementById('clearFilters').addEventListener('click', () => {
 
 
 // ==================================================
-// SUGERENCIAS DE TÍTULOS
+// SUGERENCIAS DE TÍTULOS (TARJETA PERSISTENTE + ANTI-SPAM)
 // ==================================================
+
+const SUGGESTION_MINIMIZED_KEY = 'cinelibre.suggestionMinimized.v1';
+const SUGGESTION_LAST_SENT_KEY = 'cinelibre.suggestionLastSent.v1';
+const SUGGESTION_COOLDOWN_MS = 60 * 1000;
 
 const suggestionPanel = document.getElementById('suggestionPanel');
 const suggestionForm = document.getElementById('suggestionForm');
@@ -400,12 +404,21 @@ const suggestionTitleInput = document.getElementById('suggestionTitle');
 const suggestionFeedback = document.getElementById('suggestionFeedback');
 const openSuggestionButton = document.getElementById('openSuggestionButton');
 
-function setSuggestionPanelOpen(open, prefillTitle = '') {
+function setSuggestionPanelOpen(open, prefillTitle = '', persist = true) {
     if (!suggestionPanel) return;
 
     suggestionPanel.hidden = !open;
     if (openSuggestionButton) {
+        openSuggestionButton.hidden = open;
         openSuggestionButton.setAttribute('aria-expanded', String(open));
+    }
+
+    if (persist) {
+        try {
+            window.localStorage.setItem(SUGGESTION_MINIMIZED_KEY, open ? '0' : '1');
+        } catch {
+            // Ignore storage errors
+        }
     }
 
     if (open) {
@@ -417,17 +430,29 @@ function setSuggestionPanelOpen(open, prefillTitle = '') {
             suggestionFeedback.className = 'suggestion-feedback';
             suggestionFeedback.textContent = '';
         }
-        suggestionPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        suggestionTitleInput?.focus();
     }
 }
 
+(function initSuggestionWidget() {
+    let minimized = window.innerWidth <= 700;
+    try {
+        const saved = window.localStorage.getItem(SUGGESTION_MINIMIZED_KEY);
+        if (saved === '1') minimized = true;
+        else if (saved === '0') minimized = false;
+    } catch {
+        // Keep viewport default
+    }
+    setSuggestionPanelOpen(!minimized, '', false);
+})();
+
 document.getElementById('emptySuggestButton')?.addEventListener('click', () => {
     setSuggestionPanelOpen(true, state.query);
+    suggestionTitleInput?.focus();
 });
 
 openSuggestionButton?.addEventListener('click', () => {
-    setSuggestionPanelOpen(suggestionPanel.hidden, state.query);
+    setSuggestionPanelOpen(true, state.query);
+    suggestionTitleInput?.focus();
 });
 
 document.getElementById('closeSuggestionButton')?.addEventListener('click', () => {
@@ -439,19 +464,45 @@ suggestionForm?.addEventListener('submit', async e => {
 
     const submitButton = document.getElementById('suggestionSubmitButton');
     const formData = new FormData(suggestionForm);
+    const honeypot = String(formData.get('website') || '').trim();
     const title = String(formData.get('title') || '').trim();
     const contentType = String(formData.get('content_type') || 'movie');
     const rawYear = String(formData.get('release_year') || '').trim();
     const releaseYear = rawYear ? Number.parseInt(rawYear, 10) : null;
     const notes = String(formData.get('notes') || '').trim();
 
-    if (!title) {
+    if (honeypot) {
+        suggestionForm.reset();
         if (suggestionFeedback) {
-            suggestionFeedback.textContent = 'Escribe el título de la película o serie.';
+            suggestionFeedback.textContent = '¡Gracias! Tu sugerencia quedó registrada.';
+            suggestionFeedback.className = 'suggestion-feedback is-success';
+            suggestionFeedback.hidden = false;
+        }
+        return;
+    }
+
+    if (title.length < 2) {
+        if (suggestionFeedback) {
+            suggestionFeedback.textContent = 'Escribe al menos 2 caracteres para el título.';
             suggestionFeedback.className = 'suggestion-feedback is-error';
             suggestionFeedback.hidden = false;
         }
         return;
+    }
+
+    try {
+        const lastSent = Number(window.localStorage.getItem(SUGGESTION_LAST_SENT_KEY) || 0);
+        const remainingSec = Math.ceil((SUGGESTION_COOLDOWN_MS - (Date.now() - lastSent)) / 1000);
+        if (remainingSec > 0) {
+            if (suggestionFeedback) {
+                suggestionFeedback.textContent = `Espera ${remainingSec}s antes de enviar otra sugerencia.`;
+                suggestionFeedback.className = 'suggestion-feedback is-error';
+                suggestionFeedback.hidden = false;
+            }
+            return;
+        }
+    } catch {
+        // Ignore storage errors
     }
 
     if (submitButton) {
@@ -476,10 +527,23 @@ suggestionForm?.addEventListener('submit', async e => {
             });
 
         if (error) {
+            const msg = String(error.message || '');
             if (error.code === 'PGRST205') {
                 throw new Error('Las sugerencias aún no están habilitadas en la base de datos.');
             }
-            throw new Error(error.message || 'No se pudo enviar la sugerencia.');
+            if (msg.includes('already suggested')) {
+                throw new Error('Ese título ya fue sugerido recientemente.');
+            }
+            if (msg.includes('Too many suggestions')) {
+                throw new Error('Se alcanzó el límite temporal de sugerencias. Intenta en unos minutos.');
+            }
+            throw new Error(msg || 'No se pudo enviar la sugerencia.');
+        }
+
+        try {
+            window.localStorage.setItem(SUGGESTION_LAST_SENT_KEY, String(Date.now()));
+        } catch {
+            // Ignore storage errors
         }
 
         suggestionForm.reset();
