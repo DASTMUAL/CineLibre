@@ -574,10 +574,39 @@ async function loadMovies() {
 }
 
 
+function renderHomeSponsorSlots() {
+    const adsCfg = window.CINELIBRE_ADS_CONFIG || {};
+    const slots = [
+        { id: 'homeSponsorTop', config: adsCfg.homeTopBanner },
+        { id: 'homeSponsorBottom', config: adsCfg.homeBottomBanner }
+    ];
+
+    for (const slot of slots) {
+        const el = document.getElementById(slot.id);
+        if (!el) continue;
+
+        if (!slot.config?.enabled || !slot.config.html) {
+            el.hidden = true;
+            el.innerHTML = '';
+            continue;
+        }
+
+        const label = slot.config.label || 'Espacio patrocinado';
+        el.innerHTML = `
+            <div class="home-sponsor-card">
+                <span class="player-sponsor-label">${escapeHTML(label)}</span>
+                <div class="player-sponsor-body">${slot.config.html}</div>
+            </div>
+        `;
+        el.hidden = false;
+    }
+}
+
 // ==================================================
 // INICIALIZAR
 // ==================================================
 
+renderHomeSponsorSlots();
 renderFilterChips();
 renderMovies();
 loadMovies();

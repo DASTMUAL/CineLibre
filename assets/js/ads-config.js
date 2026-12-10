@@ -14,5 +14,15 @@ window.CINELIBRE_ADS_CONFIG = window.CINELIBRE_ADS_CONFIG || {
         enabled: false,
         label: 'Patrocinador',
         html: ''
+    },
+    homeTopBanner: {
+        enabled: false,
+        label: 'Espacio patrocinado',
+        html: ''
+    },
+    homeBottomBanner: {
+        enabled: false,
+        label: 'Espacio patrocinado',
+        html: ''
     }
 };

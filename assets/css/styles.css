@@ -1719,3 +1719,33 @@ footer {
     font-size: 13px;
     color: var(--text);
 }
+
+.home-sponsor-band {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 18px 7.2% 0;
+}
+
+.home-sponsor-band[hidden] {
+    display: none;
+}
+
+.home-sponsor-band-bottom {
+    padding: 0 7.2% 40px;
+}
+
+.home-sponsor-card {
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    display: grid;
+    gap: 8px;
+}
+
+@media (max-width: 900px) {
+    .home-sponsor-band,
+    .home-sponsor-band-bottom {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+}
